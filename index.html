@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مافيا أونلاين | الموقع قيد الصيانة</title>
+  <title>مافيا أونلاين | Mafia Homa Pro</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,11 +13,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
   <style>
     :root {
-      --bg-night: #060911;
+      --bg-night: #050811;
       --accent-red: #ef4444;
       --accent-gold: #f59e0b;
+      --accent-green: #10b981;
       --accent-blue: #3b82f6;
     }
 
@@ -31,415 +36,1490 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      background-color: var(--bg-night);
+      background: radial-gradient(circle at top, #151f38 0%, #050811 72%);
       color: #f8fafc;
       overflow-x: hidden;
+      transition: background 0.8s ease;
     }
 
-    /* Fullscreen Interactive Canvas Background */
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
+    body.phase-day {
+      background: radial-gradient(circle at top, #1a355b 0%, #080f1d 78%);
+    }
+
+    body.phase-voting {
+      background: radial-gradient(circle at top, #3d1828 0%, #070a12 78%);
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: rgba(13, 20, 36, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* App-like Buttons */
+    .btn-app {
+      position: relative;
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .btn-app:active {
+      transform: scale(0.95);
+    }
+    .btn-app:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Role Card Glows */
+    .role-mafia {
+      background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+    .role-doctor {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .role-detective {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      box-shadow: 0 0 28px rgba(59, 130, 246, 0.35);
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+    .role-citizen {
+      background: linear-gradient(135deg, #334155 0%, #475569 100%);
+      box-shadow: 0 0 22px rgba(148, 163, 184, 0.25);
+      border-color: rgba(203, 213, 225, 0.4);
+    }
+
+    /* Canvas Container */
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 410px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: rgba(6, 10, 19, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+    }
+    @media (max-width: 640px) {
+      #canvas-container {
+        aspect-ratio: 1 / 1;
+        max-height: 340px;
+      }
+    }
+    #gameCanvas {
       width: 100%;
       height: 100%;
-      z-index: 0;
-      pointer-events: none;
+      display: block;
     }
 
-    /* Ambient Glow Blobs */
-    .ambient-glow {
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    /* Toast */
+    #toast-container {
       position: fixed;
-      border-radius: 9999px;
-      filter: blur(110px);
-      opacity: 0.28;
-      z-index: 0;
+      top: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 92%;
+      max-width: 400px;
       pointer-events: none;
-      animation: floatGlow 10s ease-in-out infinite alternate;
     }
-    .glow-1 {
-      width: 340px;
-      height: 340px;
-      background: #dc2626;
-      top: -80px;
-      right: -80px;
+    .toast {
+      pointer-events: auto;
+      animation: slideDown 0.25s ease forwards;
     }
-    .glow-2 {
-      width: 380px;
-      height: 380px;
-      background: #f59e0b;
-      bottom: -100px;
-      left: -80px;
-      animation-delay: -5s;
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes floatGlow {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(30px, 25px) scale(1.12); }
-    }
-
-    /* Glassmorphism Card */
-    .glass-card {
-      background: rgba(15, 23, 42, 0.72);
+    /* Bottom Navigation Bar (Mobile App Feel) */
+    .bottom-nav {
+      background: rgba(10, 16, 29, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    /* Countdown Tile */
-    .time-tile {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-    .time-tile:hover {
-      transform: translateY(-4px);
-      border-color: rgba(245, 158, 11, 0.55);
-    }
-
-    /* Subtle Pulse */
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-    .pulse-dot {
-      animation: pulseDot 1.6s infinite ease-in-out;
-    }
-
-    /* Animated Progress Bar Shimmer */
-    .progress-bar-fill {
-      background: linear-gradient(90deg, #dc2626, #f59e0b, #dc2626);
-      background-size: 200% 100%;
-      animation: shimmer 3s linear infinite;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    /* Gear / Icon Float */
-    @keyframes slowFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    .float-icon {
-      animation: slowFloat 3.6s ease-in-out infinite;
-    }
-
-    /* Stylish Button */
-    .btn-action {
-      transition: transform 0.15s ease, box-shadow 0.25s ease, filter 0.2s ease;
-    }
-    .btn-action:active {
-      transform: scale(0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
     }
   </style>
 </head>
-<body class="relative flex flex-col min-h-screen justify-between">
+<body class="flex flex-col min-h-screen pb-16 sm:pb-0">
 
-  <!-- Background Effects -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <canvas id="bgCanvas"></canvas>
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-500/50 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md"></div>
+  <!-- ==================== BAN OVERLAY ==================== -->
+  <div id="banOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-lg flex-col items-center justify-center p-6 text-center">
+    <div class="glass-panel rounded-3xl p-8 max-w-md w-full border border-red-500/40">
+      <div class="text-6xl mb-4">🚫</div>
+      <h2 class="text-2xl font-black text-red-400 mb-2">حسابك محظور مؤقتاً</h2>
+      <p id="banReasonText" class="text-slate-300 text-sm mb-4">تم حظر حسابك من طرف إدارة الموقع.</p>
+      <div class="bg-slate-900/90 border border-red-500/30 rounded-2xl p-4 mb-5">
+        <div class="text-xs text-slate-400 mb-1">الوقت المتبقي لفك الحظر</div>
+        <div id="banCountdown" class="text-3xl font-mono font-black text-amber-400">--:--</div>
+      </div>
+      <button onclick="logoutAccount()" class="btn-app w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-sm">
+        تسجيل الخروج
+      </button>
+    </div>
+  </div>
 
-  <!-- Top Header -->
-  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-rose-900 flex items-center justify-center text-2xl shadow-lg border border-red-400/30">
+  <!-- ==================== INVITE POPUP MODAL ==================== -->
+  <div id="inviteModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border border-amber-500/40">
+      <div class="text-5xl mb-2 animate-bounce">💌</div>
+      <h3 class="text-xl font-black text-white mb-1">دعوة للعب!</h3>
+      <p id="inviteModalText" class="text-sm text-slate-300 mb-5">يدعوك صديقك للانضمام إلى غرفة مافيا الآن.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="respondToInvite(true)" class="btn-app py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm">
+          ✅ قبول
+        </button>
+        <button onclick="respondToInvite(false)" class="btn-app py-3 rounded-2xl bg-red-600/80 hover:bg-red-500 text-white text-sm">
+          ❌ رفض
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full border border-red-500/35">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-white">🛡️ دخول الإدارة</h3>
+        <button onclick="closeAdminLogin()" class="text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">أدخل الرمز السري الخاص بالأدمن:</p>
+      <input id="adminCodeInput" type="password" inputmode="numeric" placeholder="••••••••"
+        class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-center text-lg font-mono tracking-widest text-amber-400 focus:outline-none focus:border-red-500 mb-4" />
+      <button onclick="verifyAdminCode()" class="btn-app w-full py-3 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 text-white text-sm">
+        دخول لوحة التحكم
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="w-full max-w-6xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 to-rose-900 flex items-center justify-center text-xl shadow-lg border border-red-400/30">
         🕵️
       </div>
       <div>
-        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">
+        <h1 class="text-lg sm:text-xl font-black text-white leading-none">
           مافيا <span class="text-red-500">أونلاين</span>
         </h1>
-        <p class="text-[11px] sm:text-xs text-slate-400 font-semibold mt-0.5">Mafia Homa • النسخة الجديدة</p>
+        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">Mafia Homa Pro</p>
       </div>
     </div>
 
-    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">
-      <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
-      تحت الصيانة
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="toggleSound()" class="btn-app px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-sm" title="الصوت">
+        <span id="soundIcon">🔊</span>
+      </button>
+      <button onclick="openAdminLogin()" class="btn-app px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900/80 border-red-500/30 text-red-200 text-xs font-bold">
+        🛡️ Admin
+      </button>
+      <button id="headerLogoutBtn" onclick="logoutAccount()" class="hidden btn-app px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">
+        خروج
+      </button>
     </div>
   </header>
 
-  <!-- Main Maintenance Content -->
-  <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex items-center justify-center">
-    <div class="glass-card w-full rounded-[2rem] p-6 sm:p-10 text-center">
+  <!-- Desktop Navigation Pills -->
+  <nav id="desktopNav" class="hidden sm:flex w-full max-w-6xl mx-auto px-4 py-1 gap-2">
+    <button onclick="switchTab('home')" data-tab="home" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-red-600 text-white">🏠 الرئيسية</button>
+    <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-slate-800/80 text-slate-300">🏆 المتصدرون</button>
+    <button onclick="switchTab('profile')" data-tab="profile" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-slate-800/80 text-slate-300">👤 البروفايل</button>
+  </nav>
 
-      <!-- Floating Maintenance Emblem -->
-      <div class="float-icon inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-600/50 shadow-2xl text-4xl sm:text-5xl mb-5">
-        🛠️
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-3 flex flex-col">
+
+    <!-- ========== VIEW: AUTH (LOGIN / REGISTER) ========== -->
+    <section id="view-auth" class="my-auto w-full max-w-md mx-auto">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold mb-4">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          تسجيل الدخول أو حساب جديد
+        </div>
+        <h2 class="text-2xl font-black text-white mb-2">أهلاً بك في مافيا الحي!</h2>
+        <p class="text-slate-400 text-xs sm:text-sm mb-6">أدخل اسمك وكلمة المرور للدخول فوراً. إذا كان الاسم جديداً سيتم إنشاء حسابك تلقائياً.</p>
+
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-4 text-right">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1 mr-1">الاسم (Username)</label>
+            <input id="authNameInput" type="text" maxlength="16" required placeholder="مثال: أنس، يوسف..."
+              class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-red-500 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1 mr-1">كلمة المرور (Password)</label>
+            <input id="authPassInput" type="password" maxlength="24" required placeholder="اختر كلمة سر سهلة لك"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-red-500 text-sm font-bold" />
+          </div>
+          <button id="authSubmitBtn" type="submit"
+            class="btn-app w-full py-3.5 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-base shadow-lg">
+            🚀 دخول إلى اللعبة
+          </button>
+        </form>
       </div>
+    </section>
 
-      <!-- Status Pill -->
-      <div class="mb-3">
-        <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-red-500 pulse-dot"></span>
-          نعمل على تحسين التجربة الآن
-        </span>
-      </div>
-
-      <!-- Headline -->
-      <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-3">
-        الموقع في <span class="text-transparent bg-clip-text bg-gradient-to-l from-red-500 via-amber-400 to-red-500">صيانة وتطوير</span>
-      </h2>
-
-      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-7">
-        نقوم حالياً بإجراء تحديثات شاملة على التصميم ونظام اللعب لتكون التجربة أسرع وأمتع على جميع الهواتف والحواسيب. سيتم فتح الموقع رسمياً بإذن الله:
-      </p>
-
-      <!-- Target Launch Badge -->
-      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-slate-900/80 border border-slate-700/80 text-xs sm:text-sm font-bold text-slate-200 mb-6">
-        <span>📅</span>
-        <span id="launchDateLabel" class="text-amber-400">غداً الساعة 08:00 ليلاً</span>
-      </div>
-
-      <!-- Countdown Timer Grid -->
-      <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-lg mx-auto mb-8" dir="ltr">
-        <div class="time-tile rounded-2xl p-3 sm:p-4">
-          <div id="cd-days" class="text-2xl sm:text-4xl font-black text-white font-mono">00</div>
-          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">أيام</div>
+    <!-- ========== VIEW: HOME (CREATE ROOM & ONLINE PLAYERS) ========== -->
+    <section id="view-home" class="hidden w-full flex-col gap-4">
+      <!-- User Quick Summary Card -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="homeAvatar" class="w-14 h-14 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-3xl shadow-inner">
+            😎
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="homePlayerName" class="text-lg sm:text-xl font-black text-white">...</h2>
+              <span id="homeLevelBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300">Lv.1</span>
+            </div>
+            <div class="w-40 sm:w-52 h-2 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
+              <div id="homeXpBar" class="h-full bg-gradient-to-l from-amber-400 to-red-500 rounded-full" style="width: 0%;"></div>
+            </div>
+            <p id="homeXpText" class="text-[10px] text-slate-400 mt-0.5">0 / 100 XP</p>
+          </div>
         </div>
-        <div class="time-tile rounded-2xl p-3 sm:p-4">
-          <div id="cd-hours" class="text-2xl sm:text-4xl font-black text-amber-400 font-mono">00</div>
-          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">ساعات</div>
-        </div>
-        <div class="time-tile rounded-2xl p-3 sm:p-4">
-          <div id="cd-minutes" class="text-2xl sm:text-4xl font-black text-white font-mono">00</div>
-          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">دقائق</div>
-        </div>
-        <div class="time-tile rounded-2xl p-3 sm:p-4">
-          <div id="cd-seconds" class="text-2xl sm:text-4xl font-black text-red-400 font-mono">00</div>
-          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">ثواني</div>
-        </div>
-      </div>
 
-      <!-- Development Progress Bar -->
-      <div class="max-w-md mx-auto mb-8 text-right">
-        <div class="flex items-center justify-between text-xs font-bold mb-2">
-          <span class="text-slate-300">تقدم التحديثات</span>
-          <span class="text-amber-400 font-mono">85%</span>
-        </div>
-        <div class="w-full h-3 rounded-full bg-slate-800/90 border border-slate-700/70 overflow-hidden p-0.5">
-          <div class="progress-bar-fill h-full rounded-full" style="width: 85%;"></div>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <button onclick="copySiteLink()"
-          class="btn-action px-6 py-3 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-sm font-extrabold shadow-lg shadow-red-900/40 border border-red-400/30">
-          🔗 نسخ رابط الموقع
-        </button>
-        <button onclick="checkStatusNow()"
-          class="btn-action px-6 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 text-sm font-bold border border-slate-600/60">
-          🔄 تحديث الحالة
+        <button onclick="createRoom()"
+          class="btn-app w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-sm sm:text-base shadow-lg shadow-red-900/40">
+          ✨ إنشاء غرفة جديدة ودعوة الأصدقاء
         </button>
       </div>
 
-    </div>
+      <!-- Online Users Panel -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h3 class="text-base font-black text-white">اللاعبون المتصلون الآن</h3>
+          </div>
+          <span id="onlineCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300">0</span>
+        </div>
+        <div id="homeOnlineList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+          <div class="text-center text-slate-500 text-xs py-6 col-span-full">جاري تحميل اللاعبين المتصلين...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: LEADERBOARD ========== -->
+    <section id="view-leaderboard" class="hidden w-full flex-col gap-4">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-black text-white">🏆 لوحة المتصدرين</h2>
+            <p class="text-xs text-slate-400">أقوى اللاعبين في الحي مرتبين حسب المستوى والنقاط</p>
+          </div>
+        </div>
+        <div id="leaderboardList" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: PROFILE ========== -->
+    <section id="view-profile" class="hidden w-full max-w-2xl mx-auto flex-col gap-4">
+      <div class="glass-panel rounded-3xl p-5 sm:p-7">
+        <div class="flex items-center gap-4 mb-5">
+          <div id="profileBigAvatar" class="w-20 h-20 rounded-3xl bg-slate-800 border-2 border-amber-500/50 flex items-center justify-center text-5xl shadow-xl">
+            😎
+          </div>
+          <div>
+            <h2 id="profileName" class="text-2xl font-black text-white">...</h2>
+            <span id="profileLevel" class="inline-block mt-1 text-xs font-bold px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">المستوى 1</span>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6 text-center">
+          <div class="bg-slate-900/70 border border-slate-700/70 rounded-2xl p-3">
+            <div id="statGames" class="text-xl sm:text-2xl font-black text-white">0</div>
+            <div class="text-[11px] text-slate-400 font-bold">مباريات</div>
+          </div>
+          <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-3">
+            <div id="statWins" class="text-xl sm:text-2xl font-black text-emerald-400">0</div>
+            <div class="text-[11px] text-emerald-200/80 font-bold">فوز</div>
+          </div>
+          <div class="bg-red-950/40 border border-red-500/30 rounded-2xl p-3">
+            <div id="statLosses" class="text-xl sm:text-2xl font-black text-red-400">0</div>
+            <div class="text-[11px] text-red-200/80 font-bold">خسارة</div>
+          </div>
+        </div>
+
+        <!-- Avatar Selector -->
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-slate-300 mb-2">اختر صورتك الرمزية (Avatar)</label>
+          <div id="avatarPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Bio Editor -->
+        <div class="mb-5">
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">النبذة الشخصية (Bio)</label>
+          <textarea id="profileBioInput" rows="2" maxlength="80" placeholder="اكتب جملة تعريفية قصيرة تظهر للجميع..."
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <button onclick="saveProfile()" class="btn-app w-full py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-sm">
+          💾 حفظ التعديلات
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: ADMIN DASHBOARD ========== -->
+    <section id="view-admin" class="hidden w-full flex-col gap-4">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-red-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/70">
+          <div>
+            <h2 class="text-xl font-black text-red-400">🛡️ لوحة تحكم الأدمن</h2>
+            <p class="text-xs text-slate-400">مراقبة الحسابات، كلمات المرور، والحظر الفوري (Runtime Ban)</p>
+          </div>
+          <button onclick="switchTab('home')" class="btn-app px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">
+            رجوع للموقع
+          </button>
+        </div>
+
+        <div id="adminUsersList" class="space-y-3 max-h-[68vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: ACTIVE GAME ROOM ========== -->
+    <section id="view-game" class="hidden w-full flex-col gap-4 pb-4">
+
+      <!-- Phase Banner -->
+      <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div id="phaseIcon" class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-xl">⏳</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="phaseTitle" class="text-base sm:text-lg font-black text-white">في انتظار اللاعبين</h2>
+              <span id="roundBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">الجولة 1</span>
+            </div>
+            <p id="phaseSubtitle" class="text-xs text-slate-300">أرسل دعوة للأصدقاء المتصلين لبدء اللعب</p>
+          </div>
+        </div>
+        <button onclick="leaveRoom()" class="btn-app px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+          مغادرة الغرفة
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Canvas + Action Panel -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div id="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+            <div id="winnerOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex-col items-center justify-center text-center p-6 z-20">
+              <div id="winnerEmoji" class="text-6xl mb-2">🏆</div>
+              <h3 id="winnerTitle" class="text-3xl font-black text-amber-400 mb-2">انتهت اللعبة!</h3>
+              <p id="winnerDesc" class="text-slate-200 text-sm max-w-md mb-5"></p>
+              <button id="playAgainBtn" onclick="resetGameToLobby()" class="hidden btn-app px-7 py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-sm">
+                🔄 جولة جديدة
+              </button>
+              <p id="waitingHostReset" class="hidden text-xs text-slate-400">في انتظار قائد الغرفة لبدء جولة جديدة...</p>
+            </div>
+          </div>
+
+          <div id="actionPanel" class="glass-panel rounded-3xl p-4 sm:p-5"></div>
+        </div>
+
+        <!-- Side Panel: Role + Chat + Room Invite -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- My Secret Role -->
+          <div id="myRoleCard" class="hidden rounded-3xl p-4 border transition-all duration-500">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-white/80">دورك السري</span>
+              <span id="myStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/30 text-white">حي</span>
+            </div>
+            <div class="flex items-center gap-3 mt-2">
+              <div id="myRoleEmoji" class="text-4xl bg-black/25 w-14 h-14 rounded-2xl flex items-center justify-center">❓</div>
+              <div>
+                <h3 id="myRoleName" class="text-xl font-black text-white">...</h3>
+                <p id="myRoleDesc" class="text-xs text-white/85 mt-0.5">...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Invite Online Friends (In Lobby) -->
+          <div id="roomInviteBox" class="glass-panel rounded-3xl p-4">
+            <h3 class="font-bold text-sm text-amber-300 mb-2">📩 دعوة لاعبين متصلين</h3>
+            <div id="roomOnlineInvites" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+
+          <!-- Chat -->
+          <div class="glass-panel rounded-3xl p-4 flex flex-col h-[270px]">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/70">
+              <span class="font-bold text-sm text-white">💬 دردشة الغرفة</span>
+              <span id="chatStateLabel" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">مفتوحة</span>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs"></div>
+            <form onsubmit="sendChatMessage(event)" class="mt-2 flex gap-2">
+              <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالة..."
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-blue-500" />
+              <button id="chatSendBtn" type="submit" class="btn-app px-4 py-2 rounded-xl bg-blue-600 text-white text-xs">إرسال</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Footer -->
-  <footer class="relative z-10 w-full max-w-5xl mx-auto px-4 py-5 text-center text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70">
-    <div>© 2026 <span class="text-slate-300 font-bold">Mafia Homa</span> — جميع الحقوق محفوظة</div>
-    <div>Powered by <span class="text-amber-400/90 font-semibold">𝒮𝒶𝓁𝒷𝓎-12</span></div>
-  </footer>
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileNav" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav px-3 py-2 flex items-center justify-around">
+    <button onclick="switchTab('home')" data-tab="home" class="mob-nav-btn flex flex-col items-center text-[11px] font-bold text-red-400">
+      <span class="text-lg">🏠</span>الرئيسية
+    </button>
+    <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="mob-nav-btn flex flex-col items-center text-[11px] font-bold text-slate-400">
+      <span class="text-lg">🏆</span>المتصدرون
+    </button>
+    <button onclick="switchTab('profile')" data-tab="profile" class="mob-nav-btn flex flex-col items-center text-[11px] font-bold text-slate-400">
+      <span class="text-lg">👤</span>البروفايل
+    </button>
+  </nav>
 
-  <!-- ==================== SCRIPTS: COUNTDOWN & CANVAS ==================== -->
+  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     // ---------------------------------------------------------
-    // 1. Countdown Timer (Tomorrow at 20:00 / 8:00 PM exact)
+    // 1. Firebase Config
     // ---------------------------------------------------------
-    function getTargetLaunchTime() {
-      const now = new Date();
-      // غداً الساعة 20:00:00 (8:00 ليلاً) بالتوقيت المحلي للمستخدم
-      const target = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1,
-        20, 0, 0, 0
-      );
-      return target;
+    window.LILITH_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A",
+      authDomain: "patchisi-online-game.firebaseapp.com",
+      databaseURL: "https://patchisi-online-game-default-rtdb.firebaseio.com",
+      projectId: "patchisi-online-game",
+      storageBucket: "patchisi-online-game.firebasestorage.app",
+      messagingSenderId: "505649893262",
+      appId: "1:505649893262:web:616a91f0359b7ddd099edf",
+      measurementId: "G-V4CEPP768E"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(window.LILITH_FIREBASE_CONFIG);
+    }
+    const db = firebase.database();
+
+    // ---------------------------------------------------------
+    // 2. Constants & State
+    // ---------------------------------------------------------
+    const ADMIN_SECRET_CODE = "20102010";
+    const AVATARS = ["😎", "🕵️", "🦊", "🦁", "🐺", "🧛", "🤖", "👑", "🔥", "⚡", "🎭", "💀"];
+    const ROLES = {
+      mafia: { name: "مافيا", emoji: "🔪", desc: "اختر ضحية كل ليلة لتصفية المواطنين دون أن يكشفوك.", cardClass: "role-mafia" },
+      doctor: { name: "طبيب", emoji: "💊", desc: "اختر لاعباً كل ليلة لحمايته من القتل.", cardClass: "role-doctor" },
+      detective: { name: "محقق", emoji: "🔍", desc: "اختر لاعباً كل ليلة لكشف هويته السرية.", cardClass: "role-detective" },
+      citizen: { name: "مواطن", emoji: "🧑‍🌾", desc: "راقب النقاش وصوّت لطرد المافيا في النهار.", cardClass: "role-citizen" }
+    };
+
+    const STATE = {
+      user: null,
+      allUsers: {},
+      presence: {},
+      roomCode: null,
+      roomRef: null,
+      roomData: null,
+      currentInvite: null,
+      soundEnabled: true,
+      lastPhase: null,
+      detectiveResultText: null,
+      lastInvestigatedRound: 0,
+      xpAwardedForRoomRound: null
+    };
+
+    let banTimerInterval = null;
+    let audioCtx = null;
+
+    // ---------------------------------------------------------
+    // 3. Sound Effects (Web Audio API)
+    // ---------------------------------------------------------
+    function playSound(type) {
+      if (!STATE.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === "invite") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else if (type === "night") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.55);
+        } else if (type === "day") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.exponentialRampToValueAtTime(554, now + 0.4);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        }
+      } catch (e) {}
     }
 
-    const LAUNCH_TIME = getTargetLaunchTime();
+    function toggleSound() {
+      STATE.soundEnabled = !STATE.soundEnabled;
+      document.getElementById("soundIcon").textContent = STATE.soundEnabled ? "🔊" : "🔇";
+      showToast(STATE.soundEnabled ? "تم تفعيل الصوت" : "تم كتم الصوت");
+    }
 
-    // عرض التاريخ بدقة باللغة العربية
-    try {
-      const formatted = LAUNCH_TIME.toLocaleDateString("ar-MA", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = {
+        info: "bg-slate-800/95 border-slate-600 text-slate-100",
+        success: "bg-emerald-900/95 border-emerald-500 text-emerald-100",
+        error: "bg-red-900/95 border-red-500 text-red-100",
+        warning: "bg-amber-900/95 border-amber-500 text-amber-100"
+      };
+      el.className = `toast px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold text-center ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function safeKey(name) {
+      return name.trim().toLowerCase().replace(/[.#$\[\]\/]/g, "_");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getLevelFromXp(xp = 0) {
+      return Math.floor(xp / 100) + 1;
+    }
+
+    // ---------------------------------------------------------
+    // 4. Authentication (Name + Password stored in Firebase)
+    // ---------------------------------------------------------
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("authNameInput").value.trim();
+      const pass = document.getElementById("authPassInput").value.trim();
+      if (!name || !pass) return showToast("أدخل الاسم وكلمة المرور!", "warning");
+
+      const id = safeKey(name);
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+
+      try {
+        const snap = await db.ref(`mafia_users/${id}`).once("value");
+        if (snap.exists()) {
+          const existing = snap.val();
+          if (existing.password !== pass) {
+            return showToast("كلمة المرور غير صحيحة لهذا الحساب!", "error");
+          }
+          loginSuccess(existing);
+        } else {
+          const newUser = {
+            id,
+            name,
+            password: pass,
+            avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+            bio: "لاعب جديد في مافيا الحي 😎",
+            xp: 0,
+            wins: 0,
+            losses: 0,
+            gamesPlayed: 0,
+            bannedUntil: 0,
+            banReason: "",
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          };
+          await db.ref(`mafia_users/${id}`).set(newUser);
+          showToast("تم إنشاء حسابك بنجاح! 🎉", "success");
+          loginSuccess(newUser);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("خطأ في الاتصال بقاعدة البيانات", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function loginSuccess(user) {
+      STATE.user = user;
+      localStorage.setItem("mafia_auth_id", user.id);
+      localStorage.setItem("mafia_auth_pass", user.password);
+
+      // Register online presence
+      const presRef = db.ref(`mafia_presence/${user.id}`);
+      presRef.set({ id: user.id, name: user.name, online: true, ts: firebase.database.ServerValue.TIMESTAMP });
+      presRef.onDisconnect().remove();
+
+      // Listen for incoming invites
+      db.ref(`mafia_invites/${user.id}`).on("value", (snap) => {
+        if (!snap.exists() || STATE.roomCode) {
+          document.getElementById("inviteModal").classList.add("hidden");
+          return;
+        }
+        const inv = snap.val();
+        STATE.currentInvite = inv;
+        playSound("invite");
+        document.getElementById("inviteModalText").textContent = `يدعوك "${inv.fromName}" للانضمام إلى غرفته الآن!`;
+        document.getElementById("inviteModal").classList.remove("hidden");
       });
-      document.getElementById("launchDateLabel").textContent = `${formatted} — الساعة 20:00 (8:00 ليلاً)`;
-    } catch (e) {
-      document.getElementById("launchDateLabel").textContent = "غداً الساعة 20:00 (8:00 ليلاً)";
+
+      // Listen to own user node (for live XP & Runtime Ban)
+      db.ref(`mafia_users/${user.id}`).on("value", (snap) => {
+        if (!snap.exists()) return;
+        STATE.user = snap.val();
+        checkBanStatus();
+        updateUserSummaryUI();
+      });
+
+      document.getElementById("view-auth").classList.add("hidden");
+      document.getElementById("headerLogoutBtn").classList.remove("hidden");
+      document.getElementById("desktopNav").classList.remove("hidden");
+      document.getElementById("desktopNav").classList.add("sm:flex");
+      document.getElementById("mobileNav").classList.remove("hidden");
+
+      startGlobalListeners();
+      switchTab("home");
     }
 
-    function pad(num) {
-      return String(num).padStart(2, "0");
+    function logoutAccount() {
+      if (STATE.user) {
+        db.ref(`mafia_presence/${STATE.user.id}`).remove();
+        db.ref(`mafia_invites/${STATE.user.id}`).off();
+        db.ref(`mafia_users/${STATE.user.id}`).off();
+      }
+      if (STATE.roomCode) leaveRoom();
+      localStorage.removeItem("mafia_auth_id");
+      localStorage.removeItem("mafia_auth_pass");
+      STATE.user = null;
+      clearInterval(banTimerInterval);
+      document.getElementById("banOverlay").classList.add("hidden");
+      document.getElementById("headerLogoutBtn").classList.add("hidden");
+      document.getElementById("desktopNav").classList.add("hidden");
+      document.getElementById("mobileNav").classList.add("hidden");
+      switchTab("auth");
     }
 
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const diff = LAUNCH_TIME.getTime() - now;
+    function checkBanStatus() {
+      const overlay = document.getElementById("banOverlay");
+      const now = Date.now();
+      const bannedUntil = STATE.user?.bannedUntil || 0;
 
-      if (diff <= 0) {
-        document.getElementById("cd-days").textContent = "00";
-        document.getElementById("cd-hours").textContent = "00";
-        document.getElementById("cd-minutes").textContent = "00";
-        document.getElementById("cd-seconds").textContent = "00";
-        document.getElementById("launchDateLabel").textContent = "🎉 حان موعد الإطلاق! الموقع يفتح الآن...";
+      if (bannedUntil > now) {
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+        document.getElementById("banReasonText").textContent = STATE.user.banReason || "تم حظر حسابك مؤقتاً من طرف الإدارة.";
+        clearInterval(banTimerInterval);
+        const tick = () => {
+          const left = Math.max(0, bannedUntil - Date.now());
+          if (left <= 0) {
+            overlay.classList.add("hidden");
+            overlay.classList.remove("flex");
+            clearInterval(banTimerInterval);
+            return;
+          }
+          if (bannedUntil > now + 1000 * 60 * 60 * 24 * 365) {
+            document.getElementById("banCountdown").textContent = "حظر دائم";
+          } else {
+            const s = Math.floor(left / 1000);
+            const m = Math.floor(s / 60);
+            const sec = s % 60;
+            document.getElementById("banCountdown").textContent = `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+          }
+        };
+        tick();
+        banTimerInterval = setInterval(tick, 1000);
+      } else {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+        clearInterval(banTimerInterval);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. Global Listeners (Users & Presence)
+    // ---------------------------------------------------------
+    function startGlobalListeners() {
+      db.ref("mafia_users").on("value", (snap) => {
+        STATE.allUsers = snap.val() || {};
+        renderOnlineUsers();
+        renderLeaderboard();
+        if (!document.getElementById("view-admin").classList.contains("hidden")) {
+          renderAdminDashboard();
+        }
+      });
+
+      db.ref("mafia_presence").on("value", (snap) => {
+        STATE.presence = snap.val() || {};
+        renderOnlineUsers();
+      });
+    }
+
+    function updateUserSummaryUI() {
+      if (!STATE.user) return;
+      const u = STATE.user;
+      const lvl = getLevelFromXp(u.xp || 0);
+      const progress = (u.xp || 0) % 100;
+
+      document.getElementById("homeAvatar").textContent = u.avatar || "😎";
+      document.getElementById("homePlayerName").textContent = u.name;
+      document.getElementById("homeLevelBadge").textContent = `Lv.${lvl}`;
+      document.getElementById("homeXpBar").style.width = `${progress}%`;
+      document.getElementById("homeXpText").textContent = `${u.xp || 0} XP (المتبقي للمستوى القادم: ${100 - progress})`;
+
+      document.getElementById("profileBigAvatar").textContent = u.avatar || "😎";
+      document.getElementById("profileName").textContent = u.name;
+      document.getElementById("profileLevel").textContent = `المستوى ${lvl} • ${u.xp || 0} XP`;
+      document.getElementById("statGames").textContent = u.gamesPlayed || 0;
+      document.getElementById("statWins").textContent = u.wins || 0;
+      document.getElementById("statLosses").textContent = u.losses || 0;
+      if (document.activeElement !== document.getElementById("profileBioInput")) {
+        document.getElementById("profileBioInput").value = u.bio || "";
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. Tabs Navigation
+    // ---------------------------------------------------------
+    function switchTab(tab) {
+      playSound("click");
+      const views = ["auth", "home", "leaderboard", "profile", "admin", "game"];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+
+      const target = document.getElementById(`view-${tab}`);
+      target.classList.remove("hidden");
+      if (tab !== "auth") target.classList.add("flex");
+
+      document.querySelectorAll(".nav-pill").forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = `nav-pill btn-app px-4 py-2 rounded-xl text-xs ${active ? 'bg-red-600 text-white' : 'bg-slate-800/80 text-slate-300'}`;
+      });
+      document.querySelectorAll(".mob-nav-btn").forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = `mob-nav-btn flex flex-col items-center text-[11px] font-bold ${active ? 'text-red-400' : 'text-slate-400'}`;
+      });
+
+      if (tab === "profile") renderAvatarPicker();
+      if (tab === "leaderboard") renderLeaderboard();
+      if (tab === "admin") renderAdminDashboard();
+      if (tab === "game") resizeCanvas();
+    }
+
+    // ---------------------------------------------------------
+    // 7. Profile Editor
+    // ---------------------------------------------------------
+    function renderAvatarPicker() {
+      const box = document.getElementById("avatarPicker");
+      box.innerHTML = AVATARS.map((av) => `
+        <button onclick="selectAvatar('${av}')" class="w-11 h-11 rounded-2xl text-2xl flex items-center justify-center border ${STATE.user?.avatar === av ? 'bg-amber-500/30 border-amber-400 scale-105' : 'bg-slate-900 border-slate-700'}">
+          ${av}
+        </button>
+      `).join("");
+    }
+
+    async function selectAvatar(av) {
+      if (!STATE.user) return;
+      playSound("click");
+      await db.ref(`mafia_users/${STATE.user.id}/avatar`).set(av);
+      renderAvatarPicker();
+    }
+
+    async function saveProfile() {
+      if (!STATE.user) return;
+      const bio = document.getElementById("profileBioInput").value.trim();
+      await db.ref(`mafia_users/${STATE.user.id}/bio`).set(bio);
+      playSound("click");
+      showToast("تم حفظ البروفايل بنجاح! ✅", "success");
+    }
+
+    // ---------------------------------------------------------
+    // 8. Leaderboard
+    // ---------------------------------------------------------
+    function renderLeaderboard() {
+      const list = Object.values(STATE.allUsers || {}).sort((a, b) => (b.xp || 0) - (a.xp || 0));
+      const box = document.getElementById("leaderboardList");
+      if (!box) return;
+      if (list.length === 0) {
+        box.innerHTML = `<div class="text-center text-slate-500 py-8 text-xs">لا يوجد لاعبون بعد.</div>`;
         return;
       }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      document.getElementById("cd-days").textContent = pad(days);
-      document.getElementById("cd-hours").textContent = pad(hours);
-      document.getElementById("cd-minutes").textContent = pad(minutes);
-      document.getElementById("cd-seconds").textContent = pad(seconds);
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-
-    // ---------------------------------------------------------
-    // 2. Helper UI Actions
-    // ---------------------------------------------------------
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 2800);
-    }
-
-    function copySiteLink() {
-      const el = document.createElement("textarea");
-      el.value = window.location.href;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand("copy");
-      document.body.removeChild(el);
-      showToast("✅ تم نسخ رابط الموقع بنجاح!");
-    }
-
-    function checkStatusNow() {
-      showToast("🛠️ الموقع لا يزال قيد الصيانة، موعد الفتح غداً 8:00 ليلاً.");
+      box.innerHTML = list.map((u, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const lvl = getLevelFromXp(u.xp || 0);
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/75 border ${idx < 3 ? 'border-amber-500/35' : 'border-slate-700/60'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 text-center font-black text-amber-400 text-sm">${medal}</div>
+              <div class="w-11 h-11 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl">${u.avatar || '😎'}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-white truncate">${escapeHtml(u.name)}</div>
+                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(u.bio || '')}</div>
+              </div>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="text-xs font-black text-amber-300">Lv.${lvl} • ${u.xp || 0} XP</div>
+              <div class="text-[10px] text-slate-400">فوز: ${u.wins || 0} | خسارة: ${u.losses || 0}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     // ---------------------------------------------------------
-    // 3. Animated Interactive Canvas Background
-    //    (Constellation particles + Rotating Radar Ring)
+    // 9. Online Users & Direct Invite System
     // ---------------------------------------------------------
-    const canvas = document.getElementById("bgCanvas");
-    const ctx = canvas.getContext("2d");
+    function renderOnlineUsers() {
+      const onlineIds = Object.keys(STATE.presence || {});
+      document.getElementById("onlineCountBadge").textContent = onlineIds.length;
 
-    let width = 0;
-    let height = 0;
-    let particles = [];
-    let angle = 0;
-
-    function resizeCanvas() {
-      const dpr = window.devicePixelRatio || 1;
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // Recreate responsive particle count
-      const count = Math.min(75, Math.max(28, Math.floor((width * height) / 18000)));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        r: Math.random() * 2 + 1,
-        hue: Math.random() > 0.5 ? "239, 68, 68" : "245, 158, 11"
-      }));
-    }
-
-    window.addEventListener("resize", resizeCanvas);
-
-    function animateCanvas() {
-      ctx.clearRect(0, 0, width, height);
-
-      // Subtle Rotating Radar Circles in Center
-      const cx = width / 2;
-      const cy = height / 2;
-      const maxR = Math.min(width, height) * 0.48;
-      angle += 0.004;
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(angle);
-
-      // Dashed outer ring
-      ctx.beginPath();
-      ctx.setLineDash([8, 14]);
-      ctx.arc(0, 0, maxR, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Inner ring
-      ctx.beginPath();
-      ctx.setLineDash([4, 10]);
-      ctx.arc(0, 0, maxR * 0.72, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.09)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-
-      // Update & Draw Particles + Connecting Lines
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${p.hue}, 0.65)`;
-        ctx.fill();
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dx = p.x - p2.x;
-          const dy = p.y - p2.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 130) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(148, 163, 184, ${0.14 * (1 - dist / 130)})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
+      const homeBox = document.getElementById("homeOnlineList");
+      if (homeBox) {
+        if (onlineIds.length === 0) {
+          homeBox.innerHTML = `<div class="text-center text-slate-500 text-xs py-6 col-span-full">لا يوجد متصلون حالياً.</div>`;
+        } else {
+          homeBox.innerHTML = onlineIds.map((id) => {
+            const u = STATE.allUsers[id] || { id, name: STATE.presence[id]?.name || "لاعب", avatar: "😎", xp: 0 };
+            const isMe = STATE.user && id === STATE.user.id;
+            const lvl = getLevelFromXp(u.xp || 0);
+            return `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl">${u.avatar || '😎'}</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">${escapeHtml(u.name)} ${isMe ? '<span class="text-amber-400">(أنت)</span>' : ''}</div>
+                    <div class="text-[10px] text-emerald-400 font-semibold">● متصل • Lv.${lvl}</div>
+                  </div>
+                </div>
+                ${!isMe && STATE.roomCode
+                  ? `<button onclick="sendInvite('${id}')" class="btn-app px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-[11px]">دعوة</button>`
+                  : ''}
+              </div>
+            `;
+          }).join("");
         }
       }
 
-      requestAnimationFrame(animateCanvas);
+      const roomInviteBox = document.getElementById("roomOnlineInvites");
+      if (roomInviteBox && STATE.roomCode) {
+        const others = onlineIds.filter((id) => id !== STATE.user?.id && !(STATE.roomData?.players?.[id]));
+        if (others.length === 0) {
+          roomInviteBox.innerHTML = `<div class="text-slate-500 text-center py-2">لا يوجد لاعبين آخرين متصلين خارج الغرفة.</div>`;
+        } else {
+          roomInviteBox.innerHTML = others.map((id) => {
+            const u = STATE.allUsers[id] || { name: STATE.presence[id]?.name || "لاعب", avatar: "😎" };
+            return `
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-700/60">
+                <span class="truncate font-bold text-white">${u.avatar || '😎'} ${escapeHtml(u.name)}</span>
+                <button onclick="sendInvite('${id}')" class="btn-app px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px]">إرسال دعوة</button>
+              </div>
+            `;
+          }).join("");
+        }
+      }
     }
 
-    window.onload = function () {
+    async function sendInvite(targetId) {
+      if (!STATE.roomCode || !STATE.user) return;
+      playSound("click");
+      await db.ref(`mafia_invites/${targetId}`).set({
+        roomCode: STATE.roomCode,
+        fromId: STATE.user.id,
+        fromName: STATE.user.name,
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+      showToast("تم إرسال الدعوة بنجاح! 📩", "success");
+    }
+
+    async function respondToInvite(accepted) {
+      const inv = STATE.currentInvite;
+      document.getElementById("inviteModal").classList.add("hidden");
+      if (!STATE.user || !inv) return;
+      await db.ref(`mafia_invites/${STATE.user.id}`).remove();
+      STATE.currentInvite = null;
+
+      if (accepted) {
+        await joinRoomByCode(inv.roomCode);
+      } else {
+        showToast("تم رفض الدعوة.");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 10. Admin Dashboard (Code: 20102010)
+    // ---------------------------------------------------------
+    function openAdminLogin() {
+      document.getElementById("adminCodeInput").value = "";
+      document.getElementById("adminLoginModal").classList.remove("hidden");
+    }
+    function closeAdminLogin() {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+    }
+    function verifyAdminCode() {
+      const code = document.getElementById("adminCodeInput").value.trim();
+      if (code === ADMIN_SECRET_CODE) {
+        closeAdminLogin();
+        switchTab("admin");
+        showToast("مرحباً بك في لوحة التحكم 🛡️", "success");
+      } else {
+        showToast("الرمز السري غير صحيح!", "error");
+      }
+    }
+
+    function renderAdminDashboard() {
+      const box = document.getElementById("adminUsersList");
+      const users = Object.values(STATE.allUsers || {});
+      if (users.length === 0) {
+        box.innerHTML = `<div class="text-center text-slate-500 py-8 text-xs">لا توجد حسابات مسجلة.</div>`;
+        return;
+      }
+
+      box.innerHTML = users.map((u) => {
+        const isBanned = (u.bannedUntil || 0) > Date.now();
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-900/85 border ${isBanned ? 'border-red-500/50' : 'border-slate-700/70'} flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${u.avatar || '😎'}</span>
+                <div>
+                  <div class="text-sm font-black text-white">${escapeHtml(u.name)} ${isBanned ? '<span class="text-[10px] px-2 py-0.5 rounded bg-red-600 text-white">محظور</span>' : ''}</div>
+                  <div class="text-[11px] text-amber-300 font-mono">Password: <span class="bg-black/40 px-1.5 py-0.5 rounded">${escapeHtml(u.password || '')}</span></div>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-400">Lv.${getLevelFromXp(u.xp || 0)} • ${u.xp || 0} XP</div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="adminBanUser('${u.id}', 15)" class="btn-app px-2.5 py-1 rounded-lg bg-amber-600/80 text-white text-[11px]">Ban 15s</button>
+              <button onclick="adminBanUser('${u.id}', 60)" class="btn-app px-2.5 py-1 rounded-lg bg-orange-600/80 text-white text-[11px]">Ban 1m</button>
+              <button onclick="adminBanUser('${u.id}', 3600)" class="btn-app px-2.5 py-1 rounded-lg bg-red-600/80 text-white text-[11px]">Ban 1h</button>
+              <button onclick="adminBanUser('${u.id}', 99999999)" class="btn-app px-2.5 py-1 rounded-lg bg-rose-900 text-white text-[11px]">حظر دائم</button>
+              <button onclick="adminUnbanUser('${u.id}')" class="btn-app px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px]">فك الحظر ✅</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function adminBanUser(userId, seconds) {
+      const until = Date.now() + seconds * 1000;
+      await db.ref(`mafia_users/${userId}`).update({
+        bannedUntil: until,
+        banReason: `تم حظر حسابك لمدة ${seconds >= 99999999 ? 'دائمة' : seconds + ' ثانية'} من طرف الإدارة.`
+      });
+      showToast("تم تطبيق الحظر فوراً!", "warning");
+    }
+
+    async function adminUnbanUser(userId) {
+      await db.ref(`mafia_users/${userId}`).update({ bannedUntil: 0, banReason: "" });
+      showToast("تم فك الحظر عن اللاعب ✅", "success");
+    }
+
+    // ---------------------------------------------------------
+    // 11. Room & Game Logic
+    // ---------------------------------------------------------
+    async function createRoom() {
+      if (!STATE.user) return;
+      const code = "R" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const roomRef = db.ref(`mafia_rooms/${code}`);
+      await roomRef.set({
+        code,
+        status: "lobby",
+        round: 1,
+        hostId: STATE.user.id,
+        lastMessage: "في انتظار دعوة الأصدقاء وانضمامهم (الحد الأدنى 3 لاعبين)...",
+        winner: null,
+        players: {
+          [STATE.user.id]: {
+            id: STATE.user.id,
+            name: STATE.user.name,
+            avatar: STATE.user.avatar || "😎",
+            role: null,
+            alive: true
+          }
+        }
+      });
+      enterRoom(code);
+    }
+
+    async function joinRoomByCode(code) {
+      if (!STATE.user) return;
+      const roomRef = db.ref(`mafia_rooms/${code}`);
+      const snap = await roomRef.once("value");
+      if (!snap.exists()) return showToast("الغرفة غير موجودة أو أغلقت!", "error");
+      const data = snap.val();
+      if (data.status !== "lobby" && !(data.players && data.players[STATE.user.id])) {
+        return showToast("اللعبة بدأت بالفعل!", "warning");
+      }
+      await roomRef.child(`players/${STATE.user.id}`).set({
+        id: STATE.user.id,
+        name: STATE.user.name,
+        avatar: STATE.user.avatar || "😎",
+        role: null,
+        alive: true
+      });
+      enterRoom(code);
+    }
+
+    function enterRoom(code) {
+      STATE.roomCode = code;
+      STATE.roomRef = db.ref(`mafia_rooms/${code}`);
+      STATE.lastPhase = null;
+      STATE.detectiveResultText = null;
+      switchTab("game");
+
+      STATE.roomRef.on("value", (snap) => {
+        if (!snap.exists()) {
+          leaveRoom(true);
+          return;
+        }
+        STATE.roomData = snap.val();
+        renderGameUI();
+        renderOnlineUsers();
+      });
+    }
+
+    async function leaveRoom(skipDelete = false) {
+      if (STATE.roomRef) {
+        STATE.roomRef.off();
+        if (!skipDelete && STATE.roomData && STATE.roomData.status === "lobby" && STATE.user) {
+          await STATE.roomRef.child(`players/${STATE.user.id}`).remove();
+        }
+      }
+      STATE.roomCode = null;
+      STATE.roomRef = null;
+      STATE.roomData = null;
+      document.body.className = "flex flex-col min-h-screen pb-16 sm:pb-0";
+      switchTab("home");
+    }
+
+    async function startGame() {
+      const data = STATE.roomData;
+      if (!data || data.hostId !== STATE.user?.id) return;
+      const players = Object.values(data.players || {});
+      if (players.length < 3) return showToast("تحتاج 3 لاعبين على الأقل!", "warning");
+
+      const shuffled = [...players].sort(() => Math.random() - 0.5);
+      const count = shuffled.length;
+      const updates = {};
+      const mafiaCount = count >= 8 ? 2 : 1;
+      const hasDoctor = count >= 4;
+      const hasDetective = count >= 5;
+
+      shuffled.forEach((p, idx) => {
+        let role = "citizen";
+        if (idx < mafiaCount) role = "mafia";
+        else if (hasDoctor && idx === mafiaCount) role = "doctor";
+        else if (hasDetective && idx === mafiaCount + (hasDoctor ? 1 : 0)) role = "detective";
+        updates[`players/${p.id}/role`] = role;
+        updates[`players/${p.id}/alive`] = true;
+      });
+
+      updates["status"] = "night";
+      updates["round"] = 1;
+      updates["actions"] = null;
+      updates["votes"] = null;
+      updates["winner"] = null;
+      updates["lastMessage"] = "حلّ الليل! ينام الجميع وتستيقظ الأدوار السرية...";
+      await STATE.roomRef.update(updates);
+      await addSystemChat("🌙 بدأت اللعبة! حلّ الليل، اختاروا أهدافكم.");
+    }
+
+    async function submitNightAction(type, targetId) {
+      playSound("click");
+      if (type === "mafia") {
+        await STATE.roomRef.child("actions/mafiaTarget").set(targetId);
+        showToast("تم اختيار الضحية.", "success");
+      } else if (type === "doctor") {
+        await STATE.roomRef.child("actions/doctorSave").set(targetId);
+        showToast("تم اختيار اللاعب للحماية.", "success");
+      } else if (type === "detective") {
+        const target = STATE.roomData.players[targetId];
+        if (!target) return;
+        const isMafia = target.role === "mafia";
+        STATE.lastInvestigatedRound = STATE.roomData.round;
+        STATE.detectiveResultText = isMafia ? `⚠️ "${target.name}" هو مافيا!` : `✅ "${target.name}" مواطن بريء.`;
+        await STATE.roomRef.child("actions/detectiveCheck").set(targetId);
+        showToast(STATE.detectiveResultText, isMafia ? "error" : "success");
+      }
+    }
+
+    async function resolveNightPhase() {
+      const data = STATE.roomData;
+      if (!data || data.hostId !== STATE.user?.id) return;
+      const mafiaTarget = data.actions?.mafiaTarget || null;
+      const doctorSave = data.actions?.doctorSave || null;
+      const updates = {};
+      let msg = "☀️ أشرقت الشمس! مرت الليلة بسلام.";
+      const clone = JSON.parse(JSON.stringify(data.players));
+
+      if (mafiaTarget && clone[mafiaTarget]) {
+        if (mafiaTarget === doctorSave) {
+          msg = "☀️ أشرقت الشمس! أنقذ الطبيب الضحية الليلة!";
+        } else {
+          clone[mafiaTarget].alive = false;
+          updates[`players/${mafiaTarget}/alive`] = false;
+          msg = `☀️ أشرقت الشمس! تم اغتيال "${clone[mafiaTarget].name}" ليلاً.`;
+        }
+      }
+
+      const winner = checkWinner(clone);
+      updates["status"] = winner ? "ended" : "day";
+      if (winner) updates["winner"] = winner;
+      updates["lastMessage"] = msg;
+      await STATE.roomRef.update(updates);
+      await addSystemChat(msg);
+    }
+
+    async function startVotingPhase() {
+      if (!STATE.roomData || STATE.roomData.hostId !== STATE.user?.id) return;
+      await STATE.roomRef.update({ status: "voting", votes: null, lastMessage: "بدأ التصويت! اختر المشتبه فيه." });
+      await addSystemChat("🗳️ حان وقت التصويت لطرد المشتبه فيه!");
+    }
+
+    async function castVote(targetId) {
+      playSound("click");
+      await STATE.roomRef.child(`votes/${STATE.user.id}`).set(targetId);
+      showToast(`صوّت ضد: ${STATE.roomData.players[targetId]?.name || ''}`);
+    }
+
+    async function resolveVotingPhase() {
+      const data = STATE.roomData;
+      if (!data || data.hostId !== STATE.user?.id) return;
+      const counts = {};
+      Object.values(data.votes || {}).forEach((tid) => { counts[tid] = (counts[tid] || 0) + 1; });
+
+      let max = 0, eliminated = null, tie = false;
+      for (const [tid, c] of Object.entries(counts)) {
+        if (c > max) { max = c; eliminated = tid; tie = false; }
+        else if (c === max) tie = true;
+      }
+
+      const updates = {};
+      const clone = JSON.parse(JSON.stringify(data.players));
+      let msg = "⚖️ تعادلت الأصوات! لم يتم طرد أحد.";
+
+      if (eliminated && !tie) {
+        clone[eliminated].alive = false;
+        updates[`players/${eliminated}/alive`] = false;
+        msg = `⚖️ تم طرد "${clone[eliminated].name}" (دوره: ${ROLES[clone[eliminated].role]?.name || ''})`;
+      }
+
+      const winner = checkWinner(clone);
+      if (winner) {
+        updates["status"] = "ended";
+        updates["winner"] = winner;
+      } else {
+        updates["status"] = "night";
+        updates["round"] = (data.round || 1) + 1;
+        updates["actions"] = null;
+        updates["votes"] = null;
+      }
+      updates["lastMessage"] = msg;
+      await STATE.roomRef.update(updates);
+      await addSystemChat(msg);
+    }
+
+    function checkWinner(playersMap) {
+      const alive = Object.values(playersMap).filter((p) => p.alive);
+      const mafia = alive.filter((p) => p.role === "mafia").length;
+      const citizens = alive.length - mafia;
+      if (mafia === 0) return "citizens";
+      if (mafia >= citizens) return "mafia";
+      return null;
+    }
+
+    async function awardXpIfEnded(data) {
+      if (data.status !== "ended" || !STATE.user) return;
+      const key = `${data.code}_${data.winner}_${data.round}`;
+      if (STATE.xpAwardedForRoomRound === key) return;
+      const me = data.players?.[STATE.user.id];
+      if (!me || !me.role) return;
+
+      STATE.xpAwardedForRoomRound = key;
+      const won = (data.winner === "mafia" && me.role === "mafia") || (data.winner === "citizens" && me.role !== "mafia");
+      const xpGain = won ? 50 : 15;
+
+      const uRef = db.ref(`mafia_users/${STATE.user.id}`);
+      await uRef.transaction((curr) => {
+        if (!curr) return curr;
+        curr.xp = (curr.xp || 0) + xpGain;
+        curr.gamesPlayed = (curr.gamesPlayed || 0) + 1;
+        if (won) curr.wins = (curr.wins || 0) + 1;
+        else curr.losses = (curr.losses || 0) + 1;
+        return curr;
+      });
+      showToast(won ? `🎉 فزت! حصلت على +${xpGain} XP` : `حصلت على +${xpGain} XP للمشاركة!`, won ? "success" : "info");
+    }
+
+    async function resetGameToLobby() {
+      const data = STATE.roomData;
+      if (!data || data.hostId !== STATE.user?.id) return;
+      const updates = { status: "lobby", round: 1, actions: null, votes: null, winner: null, lastMessage: "جولة جديدة!" };
+      Object.keys(data.players || {}).forEach((pid) => {
+        updates[`players/${pid}/role`] = null;
+        updates[`players/${pid}/alive`] = true;
+      });
+      await STATE.roomRef.update(updates);
+    }
+
+    async function addSystemChat(text) {
+      if (!STATE.roomRef) return;
+      await STATE.roomRef.child("chat").push({ sender: "النظام", text, system: true, ts: firebase.database.ServerValue.TIMESTAMP });
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text || !STATE.roomRef || !STATE.roomData) return;
+      input.value = "";
+      await STATE.roomRef.child("chat").push({
+        sender: STATE.user.name,
+        senderId: STATE.user.id,
+        text,
+        system: false,
+        ts: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 12. Render Game UI
+    // ---------------------------------------------------------
+    function renderGameUI() {
+      const data = STATE.roomData;
+      if (!data || !STATE.user) return;
+      const me = data.players?.[STATE.user.id];
+      const isHost = data.hostId === STATE.user.id;
+      const players = Object.values(data.players || {});
+
+      if (STATE.lastPhase !== data.status) {
+        if (data.status === "night") playSound("night");
+        if (data.status === "day") playSound("day");
+        STATE.lastPhase = data.status;
+      }
+
+      document.body.className = "flex flex-col min-h-screen pb-16 sm:pb-0";
+      if (data.status === "day") document.body.classList.add("phase-day");
+      if (data.status === "voting") document.body.classList.add("phase-voting");
+
+      document.getElementById("roundBadge").textContent = `الجولة ${data.round || 1}`;
+      document.getElementById("phaseSubtitle").textContent = data.lastMessage || "";
+      const map = { lobby: ["⏳", "في انتظار اللاعبين"], night: ["🌙", "الليل"], day: ["☀️", "النهار"], voting: ["🗳️", "التصويت"], ended: ["🏆", "انتهت اللعبة!"] };
+      document.getElementById("phaseIcon").textContent = map[data.status][0];
+      document.getElementById("phaseTitle").textContent = map[data.status][1];
+
+      // Invite Box only in lobby
+      document.getElementById("roomInviteBox").classList.toggle("hidden", data.status !== "lobby");
+
+      // Secret Role Card
+      const rc = document.getElementById("myRoleCard");
+      if (me && me.role && data.status !== "lobby") {
+        const r = ROLES[me.role] || ROLES.citizen;
+        rc.className = `rounded-3xl p-4 border transition-all duration-500 ${r.cardClass}`;
+        rc.classList.remove("hidden");
+        document.getElementById("myRoleEmoji").textContent = r.emoji;
+        document.getElementById("myRoleName").textContent = r.name;
+        document.getElementById("myRoleDesc").textContent = r.desc;
+        document.getElementById("myStatusBadge").textContent = me.alive ? "حي ✅" : "ميت 💀";
+      } else {
+        rc.classList.add("hidden");
+      }
+
+      // Winner Overlay & XP
+      const overlay = document.getElementById("winnerOverlay");
+      if (data.status === "ended") {
+        awardXpIfEnded(data);
+        overlay.classList.remove("hidden"); overlay.classList.add("flex");
+        document.getElementById("winnerEmoji").textContent = data.winner === "mafia" ? "🔪" : "🎉";
+        document.getElementById("winnerTitle").textContent = data.winner === "mafia" ? "فازت المافيا!" : "فاز المواطنون!";
+        document.getElementById("winnerDesc").textContent = data.lastMessage || "";
+        document.getElementById("playAgainBtn").classList.toggle("hidden", !isHost);
+        document.getElementById("waitingHostReset").classList.toggle("hidden", isHost);
+      } else {
+        overlay.classList.add("hidden"); overlay.classList.remove("flex");
+      }
+
+      // Chat
+      const canChat = data.status === "lobby" || data.status === "ended" || (me && me.alive && data.status !== "night");
+      document.getElementById("chatStateLabel").textContent = canChat ? "مفتوحة" : "مغلقة";
+      document.getElementById("chatInput").disabled = !canChat;
+      document.getElementById("chatSendBtn").disabled = !canChat;
+      const chatBox = document.getElementById("chatMessages");
+      const msgs = Object.values(data.chat || {}).slice(-25);
+      chatBox.innerHTML = msgs.map((m) => m.system
+        ? `<div class="text-center p-1.5 rounded-xl bg-amber-500/10 text-amber-200 font-semibold">${escapeHtml(m.text)}</div>`
+        : `<div class="flex flex-col ${m.senderId === STATE.user.id ? 'items-start' : 'items-end'}">
+             <span class="text-[10px] text-slate-400 px-1">${escapeHtml(m.sender)}</span>
+             <div class="px-3 py-1.5 rounded-2xl ${m.senderId === STATE.user.id ? 'bg-blue-600/80 text-white' : 'bg-slate-800 text-slate-100'}">${escapeHtml(m.text)}</div>
+           </div>`
+      ).join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Action Panel
+      renderActionPanel(data, me, isHost, players);
+    }
+
+    function renderActionPanel(data, me, isHost, players) {
+      const panel = document.getElementById("actionPanel");
+      const alive = players.filter((p) => p.alive);
+      const actions = data.actions || {};
+      const votes = data.votes || {};
+
+      if (data.status === "lobby") {
+        panel.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-sm font-bold text-white">في الغرفة الآن: <span class="text-amber-400">${players.length} لاعبين</span></div>
+            ${isHost
+              ? `<button onclick="startGame()" ${players.length < 3 ? 'disabled' : ''} class="btn-app w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 text-slate-950 text-sm">🚀 ابدأ اللعبة</button>`
+              : `<span class="text-xs text-amber-300">في انتظار القائد لبدء اللعب...</span>`}
+          </div>`;
+      } else if (data.status === "night") {
+        let html = `<div class="text-center py-3 text-slate-300 text-sm">😴 أنت نائم الآن...</div>`;
+        if (me && me.alive && me.role === "mafia") {
+          html = `<h3 class="text-sm font-black text-red-400 mb-2">🔪 اختر الضحية:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+            alive.filter((p) => p.role !== "mafia").map((p) => `<button onclick="submitNightAction('mafia','${p.id}')" class="btn-app py-2 rounded-xl text-xs ${actions.mafiaTarget === p.id ? 'bg-red-600 text-white' : 'bg-slate-800 text-white'}">${escapeHtml(p.name)}</button>`).join("") + `</div>`;
+        } else if (me && me.alive && me.role === "doctor") {
+          html = `<h3 class="text-sm font-black text-emerald-400 mb-2">💊 اختر للحماية:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+            alive.map((p) => `<button onclick="submitNightAction('doctor','${p.id}')" class="btn-app py-2 rounded-xl text-xs ${actions.doctorSave === p.id ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'}">${escapeHtml(p.name)}</button>`).join("") + `</div>`;
+        } else if (me && me.alive && me.role === "detective") {
+          html = (actions.detectiveCheck && STATE.lastInvestigatedRound === data.round && STATE.detectiveResultText)
+            ? `<div class="p-3 rounded-xl bg-blue-950/70 border border-blue-500/40 text-center text-sm font-bold">${STATE.detectiveResultText}</div>`
+            : `<h3 class="text-sm font-black text-blue-400 mb-2">🔍 اختر لاعباً لكشفه:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+              alive.filter((p) => p.id !== STATE.user.id).map((p) => `<button onclick="submitNightAction('detective','${p.id}')" class="btn-app py-2 rounded-xl text-xs bg-slate-800 text-white">${escapeHtml(p.name)}</button>`).join("") + `</div>`;
+        }
+        panel.innerHTML = html + (isHost ? `<div class="mt-3 pt-3 border-t border-slate-700/70 flex justify-end"><button onclick="resolveNightPhase()" class="btn-app px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs">☀️ إنهاء الليل</button></div>` : "");
+      } else if (data.status === "day") {
+        panel.innerHTML = `<div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-sm font-bold text-amber-300">☀️ وقت النقاش والاتهامات!</div>
+          ${isHost ? `<button onclick="startVotingPhase()" class="btn-app w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-red-600 text-white text-sm">🗳️ بدء التصويت</button>` : `<span class="text-xs text-slate-400">انتظر فتح التصويت...</span>`}
+        </div>`;
+      } else if (data.status === "voting") {
+        const myVote = votes[STATE.user.id];
+        const counts = {};
+        Object.values(votes).forEach((t) => counts[t] = (counts[t] || 0) + 1);
+        panel.innerHTML = (me && me.alive
+          ? `<h3 class="text-sm font-black text-amber-300 mb-2">🗳️ صوّت ضد المشتبه فيه:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+            alive.map((p) => `<button onclick="castVote('${p.id}')" class="btn-app py-2 px-3 rounded-xl text-xs flex justify-between ${myVote === p.id ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-white'}"><span>${escapeHtml(p.name)}</span><span>${counts[p.id] || 0}</span></button>`).join("") + `</div>`
+          : `<div class="text-center text-slate-400 text-sm py-2">💀 الأموات لا يصوّتون.</div>`) +
+          (isHost ? `<div class="mt-3 pt-3 border-t border-slate-700/70 flex justify-end"><button onclick="resolveVotingPhase()" class="btn-app px-5 py-2 rounded-xl bg-red-600 text-white text-xs">⚖️ إنهاء التصويت</button></div>` : "");
+      } else {
+        panel.innerHTML = `<div class="text-center text-amber-300 text-sm font-bold">انتهت الجولة!</div>`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 13. Interactive Canvas Table
+    // ---------------------------------------------------------
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let animTime = 0;
+
+    function resizeCanvas() {
+      const container = document.getElementById("canvas-container");
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawCanvas() {
+      animTime += 0.025;
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      if (w > 0 && h > 0) {
+        const status = STATE.roomData?.status || "lobby";
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const rx = Math.min(w * 0.35, 220);
+        const ry = Math.min(h * 0.32, 125);
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = status === "day" ? "#1e324d" : "#0e1526";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = status === "voting" ? "rgba(239,68,68,0.5)" : "rgba(148,163,184,0.3)";
+        ctx.stroke();
+
+        ctx.font = `${Math.min(w, h) * 0.14}px Cairo, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(status === "night" ? "🌙" : status === "day" ? "☀️" : status === "voting" ? "⚖️" : "🕵️", cx, cy);
+
+        const players = Object.values(STATE.roomData?.players || {});
+        players.forEach((p, idx) => {
+          const angle = (idx / Math.max(1, players.length)) * Math.PI * 2 - Math.PI / 2;
+          const px = cx + Math.cos(angle) * (rx + 28);
+          const py = cy + Math.sin(angle) * (ry + 24);
+          const r = 20;
+
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fillStyle = p.alive ? "#1e293b" : "#0f172a";
+          ctx.fill();
+          ctx.lineWidth = p.id === STATE.user?.id ? 2.5 : 1.5;
+          ctx.strokeStyle = !p.alive ? "#ef4444" : (p.id === STATE.user?.id ? "#f59e0b" : "#64748b");
+          ctx.stroke();
+
+          ctx.font = "20px Cairo, sans-serif";
+          ctx.fillText(!p.alive ? "💀" : (status === "ended" && ROLES[p.role] ? ROLES[p.role].emoji : (p.avatar || "😎")), px, py + 1);
+
+          ctx.font = "bold 11px Cairo, sans-serif";
+          ctx.fillStyle = p.alive ? "#f8fafc" : "#f87171";
+          ctx.fillText(p.name.slice(0, 8), px, py + r + 13);
+        });
+      }
+      requestAnimationFrame(drawCanvas);
+    }
+
+    // Auto Login on Reload
+    window.onload = async function () {
       resizeCanvas();
-      animateCanvas();
+      drawCanvas();
+      const savedId = localStorage.getItem("mafia_auth_id");
+      const savedPass = localStorage.getItem("mafia_auth_pass");
+      if (savedId && savedPass) {
+        try {
+          const snap = await db.ref(`mafia_users/${savedId}`).once("value");
+          if (snap.exists() && snap.val().password === savedPass) {
+            loginSuccess(snap.val());
+          }
+        } catch (e) {}
+      }
     };
   </script>
 </body>
