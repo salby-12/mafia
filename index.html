@@ -3,27 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مافيا أونلاين | Mafia Homa</title>
-  
+  <title>مافيا أونلاين | الموقع قيد الصيانة</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Cairo & Tajawal for crisp Arabic typography -->
+
+  <!-- Google Fonts: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  
-  <!-- Firebase Compat SDKs (Realtime Database) -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
   <style>
     :root {
-      --bg-night: #090d16;
-      --bg-day: #142238;
+      --bg-night: #060911;
       --accent-red: #ef4444;
       --accent-gold: #f59e0b;
-      --accent-green: #10b981;
       --accent-blue: #3b82f6;
     }
 
@@ -37,147 +31,123 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #1b243b 0%, #090d16 70%);
+      background-color: var(--bg-night);
       color: #f8fafc;
       overflow-x: hidden;
-      transition: background 1s ease;
     }
 
-    body.phase-day {
-      background: radial-gradient(circle at top, #1e3a5f 0%, #0f172a 75%);
-    }
-
-    body.phase-voting {
-      background: radial-gradient(circle at top, #3b1d2e 0%, #090d16 75%);
-    }
-
-    /* Glassmorphism panels */
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Stylish Game Buttons */
-    .btn-game {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
-      font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-    .btn-game:active {
-      transform: scale(0.96);
-    }
-    .btn-game:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* Role Card Glows */
-    .role-mafia {
-      background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
-      box-shadow: 0 0 30px rgba(239, 68, 68, 0.35);
-      border-color: rgba(248, 113, 113, 0.5);
-    }
-    .role-doctor {
-      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
-      box-shadow: 0 0 30px rgba(16, 185, 129, 0.35);
-      border-color: rgba(52, 211, 153, 0.5);
-    }
-    .role-detective {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-      box-shadow: 0 0 30px rgba(59, 130, 246, 0.35);
-      border-color: rgba(96, 165, 250, 0.5);
-    }
-    .role-citizen {
-      background: linear-gradient(135deg, #334155 0%, #475569 100%);
-      box-shadow: 0 0 25px rgba(148, 163, 184, 0.25);
-      border-color: rgba(203, 213, 225, 0.4);
-    }
-
-    /* Canvas Container */
-    #canvas-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      max-height: 430px;
-      border-radius: 1.5rem;
-      overflow: hidden;
-      background: rgba(9, 13, 22, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.7);
-    }
-
-    @media (max-width: 640px) {
-      #canvas-container {
-        aspect-ratio: 1 / 1;
-        max-height: 360px;
-      }
-    }
-
-    #gameCanvas {
+    /* Fullscreen Interactive Canvas Background */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
-    }
-
-    /* Toast Notification */
-    #toast-container {
-      position: fixed;
-      top: 1rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 92%;
-      max-width: 420px;
+      z-index: 0;
       pointer-events: none;
     }
-    .toast {
-      pointer-events: auto;
-      animation: slideDown 0.3s ease forwards;
+
+    /* Ambient Glow Blobs */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.28;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatGlow 10s ease-in-out infinite alternate;
     }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-16px); }
-      to { opacity: 1; transform: translateY(0); }
+    .glow-1 {
+      width: 340px;
+      height: 340px;
+      background: #dc2626;
+      top: -80px;
+      right: -80px;
+    }
+    .glow-2 {
+      width: 380px;
+      height: 380px;
+      background: #f59e0b;
+      bottom: -100px;
+      left: -80px;
+      animation-delay: -5s;
     }
 
-    /* Pulse Badge */
-    @keyframes softPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.7; transform: scale(0.96); }
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 25px) scale(1.12); }
     }
-    .animate-soft-pulse {
-      animation: softPulse 2s infinite ease-in-out;
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Countdown Tile */
+    .time-tile {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .time-tile:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    /* Subtle Pulse */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+
+    /* Animated Progress Bar Shimmer */
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #dc2626, #f59e0b, #dc2626);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Gear / Icon Float */
+    @keyframes slowFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-icon {
+      animation: slowFloat 3.6s ease-in-out infinite;
+    }
+
+    /* Stylish Button */
+    .btn-action {
+      transition: transform 0.15s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-action:active {
+      transform: scale(0.96);
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="relative flex flex-col min-h-screen justify-between">
 
-  <!-- Toast Notifications (Replaces alert()) -->
-  <div id="toast-container"></div>
+  <!-- Background Effects -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-500/50 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md"></div>
 
   <!-- Top Header -->
-  <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-rose-900 flex items-center justify-center text-2xl shadow-lg border border-red-400/30">
         🕵️
@@ -186,1280 +156,290 @@
         <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">
           مافيا <span class="text-red-500">أونلاين</span>
         </h1>
-        <p class="text-[11px] sm:text-xs text-slate-400 font-semibold mt-0.5">لعبة الذكاء والتمويه مع الأصدقاء</p>
+        <p class="text-[11px] sm:text-xs text-slate-400 font-semibold mt-0.5">Mafia Homa • النسخة الجديدة</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <!-- Sound Toggle -->
-      <button id="soundToggleBtn" onclick="toggleSound()" class="btn-game px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm flex items-center gap-1.5" title="تشغيل/كتم الصوت">
-        <span id="soundIcon">🔊</span>
-      </button>
-
-      <!-- Room Badge (Hidden on Home) -->
-      <div id="headerRoomInfo" class="hidden items-center gap-2 bg-slate-800/90 border border-slate-600/50 rounded-xl px-3 py-1.5">
-        <span class="text-[11px] text-slate-400">الغرفة:</span>
-        <span id="headerRoomCode" class="font-mono font-black text-amber-400 text-sm tracking-widest">----</span>
-        <button onclick="copyRoomCode()" class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded-lg text-white" title="نسخ الكود">نسخ</button>
-      </div>
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold">
+      <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
+      تحت الصيانة
     </div>
   </header>
 
-  <!-- Main App Container -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-3 flex flex-col">
+  <!-- Main Maintenance Content -->
+  <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex items-center justify-center">
+    <div class="glass-card w-full rounded-[2rem] p-6 sm:p-10 text-center">
 
-    <!-- ==================== VIEW 1: LANDING / LOBBY ENTRY ==================== -->
-    <section id="view-home" class="my-auto w-full max-w-md mx-auto">
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold mb-4">
-          <span class="w-2 h-2 rounded-full bg-red-500 animate-soft-pulse"></span>
-          Firebase Realtime Live
+      <!-- Floating Maintenance Emblem -->
+      <div class="float-icon inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-600/50 shadow-2xl text-4xl sm:text-5xl mb-5">
+        🛠️
+      </div>
+
+      <!-- Status Pill -->
+      <div class="mb-3">
+        <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-red-500 pulse-dot"></span>
+          نعمل على تحسين التجربة الآن
+        </span>
+      </div>
+
+      <!-- Headline -->
+      <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-3">
+        الموقع في <span class="text-transparent bg-clip-text bg-gradient-to-l from-red-500 via-amber-400 to-red-500">صيانة وتطوير</span>
+      </h2>
+
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-7">
+        نقوم حالياً بإجراء تحديثات شاملة على التصميم ونظام اللعب لتكون التجربة أسرع وأمتع على جميع الهواتف والحواسيب. سيتم فتح الموقع رسمياً بإذن الله:
+      </p>
+
+      <!-- Target Launch Badge -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-slate-900/80 border border-slate-700/80 text-xs sm:text-sm font-bold text-slate-200 mb-6">
+        <span>📅</span>
+        <span id="launchDateLabel" class="text-amber-400">غداً الساعة 08:00 ليلاً</span>
+      </div>
+
+      <!-- Countdown Timer Grid -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-lg mx-auto mb-8" dir="ltr">
+        <div class="time-tile rounded-2xl p-3 sm:p-4">
+          <div id="cd-days" class="text-2xl sm:text-4xl font-black text-white font-mono">00</div>
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">أيام</div>
         </div>
-
-        <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">مرحباً بك في الحي!</h2>
-        <p class="text-slate-300 text-sm mb-6 leading-relaxed">
-          اختر اسمك وأنشئ غرفة جديدة أو انضم لغرفة أصدقائك لبدء التحقيق والنجاة من المافيا.
-        </p>
-
-        <!-- Player Name Input -->
-        <div class="text-right mb-4">
-          <label for="playerNameInput" class="block text-xs font-bold text-slate-300 mb-1.5 mr-1">اسمك في اللعبة</label>
-          <input id="playerNameInput" type="text" maxlength="16" placeholder="مثال: أنس، يوسف، كريم..."
-            class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/80 border border-slate-600/60 text-white placeholder-slate-500 focus:outline-none focus:border-red-500 text-base font-bold transition" />
+        <div class="time-tile rounded-2xl p-3 sm:p-4">
+          <div id="cd-hours" class="text-2xl sm:text-4xl font-black text-amber-400 font-mono">00</div>
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">ساعات</div>
         </div>
+        <div class="time-tile rounded-2xl p-3 sm:p-4">
+          <div id="cd-minutes" class="text-2xl sm:text-4xl font-black text-white font-mono">00</div>
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">دقائق</div>
+        </div>
+        <div class="time-tile rounded-2xl p-3 sm:p-4">
+          <div id="cd-seconds" class="text-2xl sm:text-4xl font-black text-red-400 font-mono">00</div>
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1">ثواني</div>
+        </div>
+      </div>
 
-        <!-- Create Room Button -->
-        <button id="createRoomBtn" onclick="createRoom()"
-          class="btn-game w-full py-3.5 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-base shadow-lg shadow-red-900/40 mb-4">
-          ✨ إنشاء غرفة جديدة
+      <!-- Development Progress Bar -->
+      <div class="max-w-md mx-auto mb-8 text-right">
+        <div class="flex items-center justify-between text-xs font-bold mb-2">
+          <span class="text-slate-300">تقدم التحديثات</span>
+          <span class="text-amber-400 font-mono">85%</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-800/90 border border-slate-700/70 overflow-hidden p-0.5">
+          <div class="progress-bar-fill h-full rounded-full" style="width: 85%;"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="copySiteLink()"
+          class="btn-action px-6 py-3 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-sm font-extrabold shadow-lg shadow-red-900/40 border border-red-400/30">
+          🔗 نسخ رابط الموقع
         </button>
-
-        <div class="flex items-center gap-3 my-4">
-          <div class="h-px flex-1 bg-slate-700/80"></div>
-          <span class="text-xs font-bold text-slate-400">أو الانضمام لغرفة</span>
-          <div class="h-px flex-1 bg-slate-700/80"></div>
-        </div>
-
-        <!-- Join Room Controls -->
-        <div class="flex gap-2">
-          <input id="roomCodeInput" type="text" maxlength="6" placeholder="كود الغرفة"
-            class="flex-1 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-600/60 text-center font-mono font-black tracking-widest uppercase text-amber-400 placeholder-slate-500 focus:outline-none focus:border-amber-500 text-base" />
-          <button id="joinRoomBtn" onclick="joinRoom()"
-            class="btn-game px-6 py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-base shadow-lg">
-            دخول
-          </button>
-        </div>
-
-        <!-- Quick Rules -->
-        <div class="mt-6 pt-5 border-t border-slate-700/60 grid grid-cols-3 gap-2 text-center">
-          <div class="bg-slate-900/50 rounded-xl p-2">
-            <div class="text-lg">🔪</div>
-            <div class="text-[11px] font-bold text-red-300 mt-0.5">المافيا</div>
-            <div class="text-[10px] text-slate-400">تقتل ليلاً</div>
-          </div>
-          <div class="bg-slate-900/50 rounded-xl p-2">
-            <div class="text-lg">💊</div>
-            <div class="text-[11px] font-bold text-emerald-300 mt-0.5">الطبيب</div>
-            <div class="text-[10px] text-slate-400">يحمي لاعباً</div>
-          </div>
-          <div class="bg-slate-900/50 rounded-xl p-2">
-            <div class="text-lg">🔍</div>
-            <div class="text-[11px] font-bold text-blue-300 mt-0.5">المحقق</div>
-            <div class="text-[10px] text-slate-400">يكشف المافيا</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: GAME ROOM (CANVAS + CONTROLS) ==================== -->
-    <section id="view-game" class="hidden w-full flex-col gap-4 pb-6">
-
-      <!-- Phase Banner -->
-      <div id="phaseBanner" class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div id="phaseIcon" class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-xl">
-            ⏳
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 id="phaseTitle" class="text-base sm:text-lg font-black text-white">في انتظار اللاعبين...</h2>
-              <span id="roundBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">الجولة 1</span>
-            </div>
-            <p id="phaseSubtitle" class="text-xs sm:text-sm text-slate-300">شارك كود الغرفة مع أصدقائك للدخول</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="leaveRoom()" class="btn-game px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
-            خروج
-          </button>
-        </div>
+        <button onclick="checkStatusNow()"
+          class="btn-action px-6 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 text-sm font-bold border border-slate-600/60">
+          🔄 تحديث الحالة
+        </button>
       </div>
 
-      <!-- Main Grid: Canvas + Side Panel -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-        <!-- Left/Top: Interactive Canvas + Secret Role Card -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
-
-          <!-- Canvas Table -->
-          <div id="canvas-container">
-            <canvas id="gameCanvas"></canvas>
-            <!-- Overlay Winner Banner (Only shown when game ends) -->
-            <div id="winnerOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex-col items-center justify-center text-center p-6 z-20">
-              <div id="winnerEmoji" class="text-6xl mb-3">🏆</div>
-              <h3 id="winnerTitle" class="text-3xl font-black text-amber-400 mb-2">انتهت اللعبة!</h3>
-              <p id="winnerDesc" class="text-slate-200 text-sm sm:text-base max-w-md mb-6"></p>
-              <button id="playAgainBtn" onclick="resetGameToLobby()" class="hidden btn-game px-8 py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-base shadow-xl">
-                🔄 جولة جديدة
-              </button>
-              <p id="waitingHostReset" class="hidden text-xs text-slate-400">في انتظار قائد الغرفة لبدء جولة جديدة...</p>
-            </div>
-          </div>
-
-          <!-- Action Panel (Dynamic based on phase & role) -->
-          <div id="actionPanel" class="glass-panel rounded-3xl p-4 sm:p-5">
-            <!-- Dynamically filled by JS -->
-          </div>
-        </div>
-
-        <!-- Right/Bottom: Secret Role + Players + Chat -->
-        <div class="lg:col-span-4 flex flex-col gap-4">
-
-          <!-- Secret Role Card -->
-          <div id="myRoleCard" class="hidden rounded-3xl p-4 border transition-all duration-500">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-white/80">دورك السري</span>
-              <span id="myStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/30 text-white">حي</span>
-            </div>
-            <div class="flex items-center gap-3 mt-2">
-              <div id="myRoleEmoji" class="text-4xl bg-black/25 w-14 h-14 rounded-2xl flex items-center justify-center">❓</div>
-              <div>
-                <h3 id="myRoleName" class="text-xl font-black text-white">غير معروف</h3>
-                <p id="myRoleDesc" class="text-xs text-white/85 leading-snug mt-0.5">...</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Live Room Chat -->
-          <div class="glass-panel rounded-3xl p-4 flex flex-col h-[310px]">
-            <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/70">
-              <div class="flex items-center gap-2">
-                <span class="text-base">💬</span>
-                <h3 class="font-bold text-sm text-white">دردشة الغرفة</h3>
-              </div>
-              <span id="chatStateLabel" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">مفتوحة</span>
-            </div>
-
-            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
-              <div class="text-center text-slate-500 py-6">لا توجد رسائل بعد...</div>
-            </div>
-
-            <form id="chatForm" onsubmit="sendChatMessage(event)" class="mt-2 flex gap-2">
-              <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالة للأصدقاء..."
-                class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-xs focus:outline-none focus:border-blue-500" />
-              <button id="chatSendBtn" type="submit" class="btn-game px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs">
-                إرسال
-              </button>
-            </form>
-          </div>
-
-          <!-- Players List Summary -->
-          <div class="glass-panel rounded-3xl p-4">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-sm text-white">👥 اللاعبون</h3>
-              <span id="playersCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-700 text-amber-300">0</span>
-            </div>
-            <div id="playersList" class="grid grid-cols-2 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto"></div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
+    </div>
   </main>
 
   <!-- Footer -->
-  <footer class="w-full max-w-6xl mx-auto px-4 py-4 text-center text-xs text-slate-500 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2">
-    <div>صُممت للعب المباشر عبر الهاتف والحاسوب • <span class="text-slate-300 font-bold">Mafia Homa</span></div>
+  <footer class="relative z-10 w-full max-w-5xl mx-auto px-4 py-5 text-center text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70">
+    <div>© 2026 <span class="text-slate-300 font-bold">Mafia Homa</span> — جميع الحقوق محفوظة</div>
     <div>Powered by <span class="text-amber-400/90 font-semibold">𝒮𝒶𝓁𝒷𝓎-12</span></div>
   </footer>
 
-  <!-- ==================== GAME LOGIC & FIREBASE ==================== -->
+  <!-- ==================== SCRIPTS: COUNTDOWN & CANVAS ==================== -->
   <script>
     // ---------------------------------------------------------
-    // 1. Firebase Configuration & Initialization
+    // 1. Countdown Timer (Tomorrow at 20:00 / 8:00 PM exact)
     // ---------------------------------------------------------
-    window.LILITH_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A",
-      authDomain: "patchisi-online-game.firebaseapp.com",
-      databaseURL: "https://patchisi-online-game-default-rtdb.firebaseio.com",
-      projectId: "patchisi-online-game",
-      storageBucket: "patchisi-online-game.firebasestorage.app",
-      messagingSenderId: "505649893262",
-      appId: "1:505649893262:web:616a91f0359b7ddd099edf",
-      measurementId: "G-V4CEPP768E"
-    };
+    function getTargetLaunchTime() {
+      const now = new Date();
+      // غداً الساعة 20:00:00 (8:00 ليلاً) بالتوقيت المحلي للمستخدم
+      const target = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        20, 0, 0, 0
+      );
+      return target;
+    }
 
-    window.validateFirebaseConfig = function (config) {
-      const requiredFields = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
-      return Boolean(config && requiredFields.every(function (field) {
-        return typeof config[field] === "string" && config[field].trim() !== "";
-      }));
-    };
+    const LAUNCH_TIME = getTargetLaunchTime();
 
-    let db = null;
+    // عرض التاريخ بدقة باللغة العربية
     try {
-      if (window.validateFirebaseConfig(window.LILITH_FIREBASE_CONFIG)) {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(window.LILITH_FIREBASE_CONFIG);
-        }
-        db = firebase.database();
-      } else {
-        console.error("Invalid Firebase Config");
-      }
-    } catch (err) {
-      console.error("Firebase init error:", err);
+      const formatted = LAUNCH_TIME.toLocaleDateString("ar-MA", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("launchDateLabel").textContent = `${formatted} — الساعة 20:00 (8:00 ليلاً)`;
+    } catch (e) {
+      document.getElementById("launchDateLabel").textContent = "غداً الساعة 20:00 (8:00 ليلاً)";
     }
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = LAUNCH_TIME.getTime() - now;
+
+      if (diff <= 0) {
+        document.getElementById("cd-days").textContent = "00";
+        document.getElementById("cd-hours").textContent = "00";
+        document.getElementById("cd-minutes").textContent = "00";
+        document.getElementById("cd-seconds").textContent = "00";
+        document.getElementById("launchDateLabel").textContent = "🎉 حان موعد الإطلاق! الموقع يفتح الآن...";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = pad(days);
+      document.getElementById("cd-hours").textContent = pad(hours);
+      document.getElementById("cd-minutes").textContent = pad(minutes);
+      document.getElementById("cd-seconds").textContent = pad(seconds);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
     // ---------------------------------------------------------
-    // 2. Game State & Constants
+    // 2. Helper UI Actions
     // ---------------------------------------------------------
-    const ROLES = {
-      mafia: {
-        name: "مافيا",
-        emoji: "🔪",
-        desc: "اختر ضحية كل ليلة مع فريقك لتصفية المواطنين دون أن يكشفوك.",
-        cardClass: "role-mafia",
-        color: "#ef4444"
-      },
-      doctor: {
-        name: "طبيب",
-        emoji: "💊",
-        desc: "اختر لاعباً كل ليلة لحمايته من القتل (يمكنك حماية نفسك).",
-        cardClass: "role-doctor",
-        color: "#10b981"
-      },
-      detective: {
-        name: "محقق",
-        emoji: "🔍",
-        desc: "اختر لاعباً كل ليلة لكشف حقيقته: هل هو مافيا أم مواطن بريء؟",
-        cardClass: "role-detective",
-        color: "#3b82f6"
-      },
-      citizen: {
-        name: "مواطن",
-        emoji: "🧑‍🌾",
-        desc: "استمع جيداً وراقب التصرفات في النهار، وصوّت لطرد المافيا!",
-        cardClass: "role-citizen",
-        color: "#94a3b8"
-      }
-    };
-
-    const STATE = {
-      playerId: getOrCreatePlayerId(),
-      playerName: localStorage.getItem("mafia_player_name") || "",
-      roomCode: null,
-      roomRef: null,
-      roomData: null,
-      soundEnabled: true,
-      lastPhase: null,
-      detectiveResultText: null,
-      lastInvestigatedRound: 0
-    };
-
-    // Audio Context for subtle sound effects
-    let audioCtx = null;
-    function playSound(type) {
-      if (!STATE.soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-        if (type === "night") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(110, now + 0.6);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-          osc.start(now);
-          osc.stop(now + 0.65);
-        } else if (type === "day") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(330, now);
-          osc.frequency.exponentialRampToValueAtTime(554, now + 0.4);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-          osc.start(now);
-          osc.stop(now + 0.5);
-        } else if (type === "click") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        } else if (type === "alert") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(180, now);
-          osc.frequency.exponentialRampToValueAtTime(120, now + 0.35);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-          osc.start(now);
-          osc.stop(now + 0.4);
-        }
-      } catch (e) {}
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
     }
 
-    function toggleSound() {
-      STATE.soundEnabled = !STATE.soundEnabled;
-      document.getElementById("soundIcon").textContent = STATE.soundEnabled ? "🔊" : "🔇";
-      showToast(STATE.soundEnabled ? "تم تفعيل الصوت" : "تم كتم الصوت", "info");
-    }
-
-    function getOrCreatePlayerId() {
-      let id = localStorage.getItem("mafia_player_id");
-      if (!id) {
-        id = "p_" + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).slice(-3);
-        localStorage.setItem("mafia_player_id", id);
-      }
-      return id;
-    }
-
-    function generateRoomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 5; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return code;
-    }
-
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      const colors = {
-        info: "bg-slate-800/95 border-slate-600 text-slate-100",
-        success: "bg-emerald-900/95 border-emerald-500 text-emerald-100",
-        error: "bg-red-900/95 border-red-500 text-red-100",
-        warning: "bg-amber-900/95 border-amber-500 text-amber-100"
-      };
-      toast.className = `toast px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold text-center backdrop-blur-md ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateY(-10px)";
-        toast.style.transition = "all 0.25s ease";
-        setTimeout(() => toast.remove(), 260);
-      }, 3000);
-    }
-
-    function copyRoomCode() {
-      if (!STATE.roomCode) return;
+    function copySiteLink() {
       const el = document.createElement("textarea");
-      el.value = STATE.roomCode;
+      el.value = window.location.href;
       document.body.appendChild(el);
       el.select();
       document.execCommand("copy");
       document.body.removeChild(el);
-      playSound("click");
-      showToast(`تم نسخ كود الغرفة: ${STATE.roomCode}`, "success");
+      showToast("✅ تم نسخ رابط الموقع بنجاح!");
+    }
+
+    function checkStatusNow() {
+      showToast("🛠️ الموقع لا يزال قيد الصيانة، موعد الفتح غداً 8:00 ليلاً.");
     }
 
     // ---------------------------------------------------------
-    // 3. Room Management (Create / Join / Leave)
+    // 3. Animated Interactive Canvas Background
+    //    (Constellation particles + Rotating Radar Ring)
     // ---------------------------------------------------------
-    async function createRoom() {
-      if (!db) return showToast("خطأ في الاتصال بقاعدة البيانات Firebase", "error");
-      const nameInput = document.getElementById("playerNameInput");
-      const name = nameInput.value.trim();
-      if (!name) {
-        nameInput.focus();
-        return showToast("يرجى كتابة اسمك أولاً!", "warning");
-      }
-
-      STATE.playerName = name;
-      localStorage.setItem("mafia_player_name", name);
-      const code = generateRoomCode();
-
-      const btn = document.getElementById("createRoomBtn");
-      btn.disabled = true;
-
-      try {
-        const roomRef = db.ref(`mafia_rooms/${code}`);
-        const initialData = {
-          code,
-          status: "lobby", // lobby | night | day | voting | ended
-          round: 1,
-          hostId: STATE.playerId,
-          lastMessage: "في انتظار انضمام اللاعبين (الحد الأدنى 3 لاعبين للبدء)...",
-          winner: null,
-          createdAt: firebase.database.ServerValue.TIMESTAMP,
-          players: {
-            [STATE.playerId]: {
-              id: STATE.playerId,
-              name: name,
-              role: null,
-              alive: true,
-              avatarHue: Math.floor(Math.random() * 360),
-              joinedAt: firebase.database.ServerValue.TIMESTAMP
-            }
-          }
-        };
-
-        await roomRef.set(initialData);
-        playSound("click");
-        enterRoom(code);
-      } catch (err) {
-        console.error(err);
-        showToast("فشل إنشاء الغرفة، تأكد من قواعد Firebase", "error");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function joinRoom() {
-      if (!db) return showToast("خطأ في الاتصال بقاعدة البيانات Firebase", "error");
-      const name = document.getElementById("playerNameInput").value.trim();
-      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
-
-      if (!name) return showToast("يرجى كتابة اسمك أولاً!", "warning");
-      if (!code || code.length < 4) return showToast("أدخل كود غرفة صحيح!", "warning");
-
-      STATE.playerName = name;
-      localStorage.setItem("mafia_player_name", name);
-
-      const btn = document.getElementById("joinRoomBtn");
-      btn.disabled = true;
-
-      try {
-        const roomRef = db.ref(`mafia_rooms/${code}`);
-        const snapshot = await roomRef.once("value");
-        if (!snapshot.exists()) {
-          return showToast("الغرفة غير موجودة! تأكد من الكود.", "error");
-        }
-
-        const data = snapshot.val();
-        const alreadyIn = data.players && data.players[STATE.playerId];
-
-        if (!alreadyIn && data.status !== "lobby") {
-          return showToast("اللعبة بدأت بالفعل في هذه الغرفة!", "warning");
-        }
-
-        if (!alreadyIn) {
-          await roomRef.child(`players/${STATE.playerId}`).set({
-            id: STATE.playerId,
-            name: name,
-            role: null,
-            alive: true,
-            avatarHue: Math.floor(Math.random() * 360),
-            joinedAt: firebase.database.ServerValue.TIMESTAMP
-          });
-        } else {
-          await roomRef.child(`players/${STATE.playerId}/name`).set(name);
-        }
-
-        playSound("click");
-        enterRoom(code);
-      } catch (err) {
-        console.error(err);
-        showToast("تعذر الدخول للغرفة، حاول مجدداً", "error");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function enterRoom(code) {
-      STATE.roomCode = code;
-      STATE.roomRef = db.ref(`mafia_rooms/${code}`);
-      STATE.lastPhase = null;
-      STATE.detectiveResultText = null;
-
-      document.getElementById("view-home").classList.add("hidden");
-      document.getElementById("view-game").classList.remove("hidden");
-      document.getElementById("view-game").classList.add("flex");
-      document.getElementById("headerRoomInfo").classList.remove("hidden");
-      document.getElementById("headerRoomInfo").classList.add("flex");
-      document.getElementById("headerRoomCode").textContent = code;
-
-      resizeCanvas();
-
-      // Listen to real-time updates
-      STATE.roomRef.on("value", (snapshot) => {
-        if (!snapshot.exists()) {
-          showToast("تم إغلاق الغرفة من طرف القائد", "warning");
-          leaveRoom(true);
-          return;
-        }
-        STATE.roomData = snapshot.val();
-        renderGameUI();
-      });
-    }
-
-    async function leaveRoom(skipDbDelete = false) {
-      if (STATE.roomRef) {
-        STATE.roomRef.off();
-        if (!skipDbDelete && STATE.roomData && STATE.roomData.status === "lobby") {
-          try {
-            await STATE.roomRef.child(`players/${STATE.playerId}`).remove();
-          } catch (e) {}
-        }
-      }
-      STATE.roomCode = null;
-      STATE.roomRef = null;
-      STATE.roomData = null;
-
-      document.body.className = "flex flex-col min-h-screen";
-      document.getElementById("view-game").classList.add("hidden");
-      document.getElementById("view-game").classList.remove("flex");
-      document.getElementById("view-home").classList.remove("hidden");
-      document.getElementById("headerRoomInfo").classList.add("hidden");
-      document.getElementById("headerRoomInfo").classList.remove("flex");
-    }
-
-    // ---------------------------------------------------------
-    // 4. Core Game Flow Actions (Host & Players)
-    // ---------------------------------------------------------
-    async function startGame() {
-      const data = STATE.roomData;
-      if (!data || data.hostId !== STATE.playerId) return;
-
-      const playersList = Object.values(data.players || {});
-      if (playersList.length < 3) {
-        return showToast("تحتاج على الأقل 3 لاعبين لبدء اللعبة!", "warning");
-      }
-
-      // Shuffle players
-      const shuffled = [...playersList].sort(() => Math.random() - 0.5);
-      const count = shuffled.length;
-      const updates = {};
-
-      // Determine roles based on player count
-      let mafiaCount = count >= 8 ? 2 : 1;
-      let hasDetective = count >= 5;
-      let hasDoctor = count >= 4;
-
-      shuffled.forEach((p, idx) => {
-        let role = "citizen";
-        if (idx < mafiaCount) {
-          role = "mafia";
-        } else if (hasDoctor && idx === mafiaCount) {
-          role = "doctor";
-        } else if (hasDetective && idx === mafiaCount + (hasDoctor ? 1 : 0)) {
-          role = "detective";
-        }
-        updates[`players/${p.id}/role`] = role;
-        updates[`players/${p.id}/alive`] = true;
-      });
-
-      updates["status"] = "night";
-      updates["round"] = 1;
-      updates["actions"] = null;
-      updates["votes"] = null;
-      updates["winner"] = null;
-      updates["lastMessage"] = "حلّ الليل الأول! ينام الجميع وتستيقظ الأدوار السرية...";
-
-      await STATE.roomRef.update(updates);
-      await addSystemChat("🌙 بدأت اللعبة! حلّ الليل، اختاروا أهدافكم بسرية.");
-    }
-
-    async function submitNightAction(actionType, targetId) {
-      if (!STATE.roomRef || !STATE.roomData) return;
-      playSound("click");
-
-      if (actionType === "mafia") {
-        await STATE.roomRef.child("actions/mafiaTarget").set(targetId);
-        showToast("تم اختيار الضحية لهذا الليل.", "success");
-      } else if (actionType === "doctor") {
-        await STATE.roomRef.child("actions/doctorSave").set(targetId);
-        showToast("تم اختيار اللاعب للحماية.", "success");
-      } else if (actionType === "detective") {
-        const target = STATE.roomData.players[targetId];
-        if (target) {
-          const isMafia = target.role === "mafia";
-          STATE.lastInvestigatedRound = STATE.roomData.round;
-          STATE.detectiveResultText = isMafia
-            ? `⚠️ نتيجة التحقيق: "${target.name}" هو مافيا!`
-            : `✅ نتيجة التحقيق: "${target.name}" مواطن بريء.`;
-          await STATE.roomRef.child("actions/detectiveCheck").set(targetId);
-          showToast(STATE.detectiveResultText, isMafia ? "error" : "success");
-        }
-      }
-    }
-
-    async function resolveNightPhase() {
-      const data = STATE.roomData;
-      if (!data || data.hostId !== STATE.playerId) return;
-
-      const actions = data.actions || {};
-      const mafiaTarget = actions.mafiaTarget || null;
-      const doctorSave = actions.doctorSave || null;
-      const updates = {};
-      let msg = "";
-
-      if (mafiaTarget && data.players[mafiaTarget]) {
-        if (mafiaTarget === doctorSave) {
-          msg = `☀️ أشرقت الشمس! حاولت المافيا الهجوم ليلاً، لكن الطبيب أنقذ الضحية ببراعة!`;
-        } else {
-          const victimName = data.players[mafiaTarget].name;
-          updates[`players/${mafiaTarget}/alive`] = false;
-          msg = `☀️ أشرقت الشمس! للأسف تم اغتيال "${victimName}" في الليل.`;
-        }
-      } else {
-        msg = "☀️ أشرقت الشمس! مرت الليلة بسلام ولم يمت أحد.";
-      }
-
-      // Check win condition after night kill
-      const playersClone = JSON.parse(JSON.stringify(data.players));
-      if (mafiaTarget && mafiaTarget !== doctorSave && playersClone[mafiaTarget]) {
-        playersClone[mafiaTarget].alive = false;
-      }
-
-      const winner = checkWinner(playersClone);
-      if (winner) {
-        updates["status"] = "ended";
-        updates["winner"] = winner;
-        updates["lastMessage"] = msg;
-      } else {
-        updates["status"] = "day";
-        updates["lastMessage"] = msg;
-      }
-
-      await STATE.roomRef.update(updates);
-      await addSystemChat(msg);
-    }
-
-    async function startVotingPhase() {
-      if (!STATE.roomData || STATE.roomData.hostId !== STATE.playerId) return;
-      await STATE.roomRef.update({
-        status: "voting",
-        votes: null,
-        lastMessage: "بدأ التصويت! اختر الشخص الذي تشك أنه من المافيا."
-      });
-      await addSystemChat("🗳️ حان وقت التصويت لطرد المشتبه فيه!");
-    }
-
-    async function castVote(targetId) {
-      if (!STATE.roomRef || !STATE.roomData) return;
-      playSound("click");
-      await STATE.roomRef.child(`votes/${STATE.playerId}`).set(targetId);
-      const name = STATE.roomData.players[targetId]?.name || "لاعب";
-      showToast(`صوّت ضد: ${name}`, "info");
-    }
-
-    async function resolveVotingPhase() {
-      const data = STATE.roomData;
-      if (!data || data.hostId !== STATE.playerId) return;
-
-      const votes = data.votes || {};
-      const counts = {};
-      Object.values(votes).forEach((tid) => {
-        counts[tid] = (counts[tid] || 0) + 1;
-      });
-
-      let maxVotes = 0;
-      let eliminatedId = null;
-      let isTie = false;
-
-      for (const [tid, c] of Object.entries(counts)) {
-        if (c > maxVotes) {
-          maxVotes = c;
-          eliminatedId = tid;
-          isTie = false;
-        } else if (c === maxVotes) {
-          isTie = true;
-        }
-      }
-
-      const updates = {};
-      let msg = "";
-      const playersClone = JSON.parse(JSON.stringify(data.players));
-
-      if (!eliminatedId || isTie) {
-        msg = "⚖️ تعادلت الأصوات! لم يتم طرد أحد اليوم، والليل يعود من جديد.";
-      } else {
-        const victim = playersClone[eliminatedId];
-        victim.alive = false;
-        updates[`players/${eliminatedId}/alive`] = false;
-        const roleLabel = ROLES[victim.role]?.name || "";
-        msg = `⚖️ قرر الحي طرد "${victim.name}"! (كان دوره: ${roleLabel})`;
-      }
-
-      const winner = checkWinner(playersClone);
-      if (winner) {
-        updates["status"] = "ended";
-        updates["winner"] = winner;
-        updates["lastMessage"] = msg;
-      } else {
-        updates["status"] = "night";
-        updates["round"] = (data.round || 1) + 1;
-        updates["actions"] = null;
-        updates["votes"] = null;
-        updates["lastMessage"] = msg + " — حلّ الليل من جديد!";
-      }
-
-      await STATE.roomRef.update(updates);
-      await addSystemChat(msg);
-    }
-
-    function checkWinner(playersMap) {
-      const alive = Object.values(playersMap).filter((p) => p.alive);
-      const aliveMafia = alive.filter((p) => p.role === "mafia").length;
-      const aliveCitizens = alive.length - aliveMafia;
-
-      if (aliveMafia === 0) return "citizens";
-      if (aliveMafia >= aliveCitizens) return "mafia";
-      return null;
-    }
-
-    async function resetGameToLobby() {
-      const data = STATE.roomData;
-      if (!data || data.hostId !== STATE.playerId) return;
-
-      const updates = {
-        status: "lobby",
-        round: 1,
-        actions: null,
-        votes: null,
-        winner: null,
-        lastMessage: "جولة جديدة! في انتظار القائد لبدء اللعب."
-      };
-
-      Object.keys(data.players || {}).forEach((pid) => {
-        updates[`players/${pid}/role`] = null;
-        updates[`players/${pid}/alive`] = true;
-      });
-
-      await STATE.roomRef.update(updates);
-      await addSystemChat("🔄 أعاد القائد الغرفة لوضع الانتظار لبدء جولة جديدة.");
-    }
-
-    // ---------------------------------------------------------
-    // 5. Chat System
-    // ---------------------------------------------------------
-    async function addSystemChat(text) {
-      if (!STATE.roomRef) return;
-      await STATE.roomRef.child("chat").push({
-        sender: "النظام",
-        text,
-        system: true,
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
-    }
-
-    async function sendChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text || !STATE.roomRef || !STATE.roomData) return;
-
-      const me = STATE.roomData.players?.[STATE.playerId];
-      if (STATE.roomData.status === "night" && me && me.alive) {
-        return showToast("الدردشة مغلقة في الليل!", "warning");
-      }
-      if (me && !me.alive && STATE.roomData.status !== "lobby" && STATE.roomData.status !== "ended") {
-        return showToast("الأموات لا يمكنهم التحدث أثناء اللعب!", "warning");
-      }
-
-      input.value = "";
-      await STATE.roomRef.child("chat").push({
-        sender: STATE.playerName,
-        senderId: STATE.playerId,
-        text,
-        system: false,
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
-    }
-
-    // ---------------------------------------------------------
-    // 6. UI Rendering
-    // ---------------------------------------------------------
-    function renderGameUI() {
-      const data = STATE.roomData;
-      if (!data) return;
-
-      const me = data.players?.[STATE.playerId];
-      const isHost = data.hostId === STATE.playerId;
-      const players = Object.values(data.players || {});
-
-      // Phase transition sounds & body theme
-      if (STATE.lastPhase !== data.status) {
-        if (data.status === "night") playSound("night");
-        if (data.status === "day") playSound("day");
-        if (data.status === "ended") playSound("alert");
-        STATE.lastPhase = data.status;
-      }
-
-      document.body.className = "flex flex-col min-h-screen";
-      if (data.status === "day") document.body.classList.add("phase-day");
-      if (data.status === "voting") document.body.classList.add("phase-voting");
-
-      // Phase Banner
-      const phaseIcon = document.getElementById("phaseIcon");
-      const phaseTitle = document.getElementById("phaseTitle");
-      const phaseSubtitle = document.getElementById("phaseSubtitle");
-      const roundBadge = document.getElementById("roundBadge");
-
-      roundBadge.textContent = `الجولة ${data.round || 1}`;
-      phaseSubtitle.textContent = data.lastMessage || "";
-
-      if (data.status === "lobby") {
-        phaseIcon.textContent = "⏳";
-        phaseTitle.textContent = "في انتظار اللاعبين";
-      } else if (data.status === "night") {
-        phaseIcon.textContent = "🌙";
-        phaseTitle.textContent = "الليل — الكل نائم";
-      } else if (data.status === "day") {
-        phaseIcon.textContent = "☀️";
-        phaseTitle.textContent = "النهار — وقت النقاش";
-      } else if (data.status === "voting") {
-        phaseIcon.textContent = "🗳️";
-        phaseTitle.textContent = "التصويت — طرد المشتبه فيه";
-      } else if (data.status === "ended") {
-        phaseIcon.textContent = "🏆";
-        phaseTitle.textContent = "انتهت اللعبة!";
-      }
-
-      // My Secret Role Card
-      const roleCard = document.getElementById("myRoleCard");
-      if (me && me.role && data.status !== "lobby") {
-        const r = ROLES[me.role] || ROLES.citizen;
-        roleCard.className = `rounded-3xl p-4 border transition-all duration-500 ${r.cardClass}`;
-        roleCard.classList.remove("hidden");
-        document.getElementById("myRoleEmoji").textContent = r.emoji;
-        document.getElementById("myRoleName").textContent = r.name;
-        document.getElementById("myRoleDesc").textContent = r.desc;
-        document.getElementById("myStatusBadge").textContent = me.alive ? "حي ✅" : "ميت 💀";
-      } else {
-        roleCard.classList.add("hidden");
-      }
-
-      // Winner Overlay
-      const overlay = document.getElementById("winnerOverlay");
-      if (data.status === "ended") {
-        overlay.classList.remove("hidden");
-        overlay.classList.add("flex");
-        const isMafiaWin = data.winner === "mafia";
-        document.getElementById("winnerEmoji").textContent = isMafiaWin ? "🔪" : "🎉";
-        document.getElementById("winnerTitle").textContent = isMafiaWin ? "فازت المافيا!" : "فاز المواطنون!";
-        document.getElementById("winnerDesc").textContent = data.lastMessage || "";
-        document.getElementById("playAgainBtn").classList.toggle("hidden", !isHost);
-        document.getElementById("waitingHostReset").classList.toggle("hidden", isHost);
-      } else {
-        overlay.classList.add("hidden");
-        overlay.classList.remove("flex");
-      }
-
-      // Players List
-      document.getElementById("playersCountBadge").textContent = `${players.length}`;
-      const listEl = document.getElementById("playersList");
-      listEl.innerHTML = players.map((p) => {
-        const isMe = p.id === STATE.playerId;
-        const pIsHost = p.id === data.hostId;
-        const showRole = data.status === "ended" || (isMe && p.role);
-        const roleBadge = showRole && ROLES[p.role]
-          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/40 text-amber-300">${ROLES[p.role].emoji} ${ROLES[p.role].name}</span>`
-          : "";
-        return `
-          <div class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border ${p.alive ? 'bg-slate-800/70 border-slate-700' : 'bg-slate-900/60 border-red-900/40 opacity-60'}">
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate ${p.alive ? 'text-white' : 'line-through text-slate-400'}">
-                ${escapeHtml(p.name)} ${pIsHost ? '👑' : ''} ${isMe ? '<span class="text-amber-400">(أنت)</span>' : ''}
-              </div>
-              <div class="mt-0.5 flex items-center gap-1">${roleBadge}</div>
-            </div>
-            <span class="text-xs">${p.alive ? '🟢' : '💀'}</span>
-          </div>
-        `;
-      }).join("");
-
-      // Chat Rendering
-      const chatState = document.getElementById("chatStateLabel");
-      const chatInput = document.getElementById("chatInput");
-      const chatSendBtn = document.getElementById("chatSendBtn");
-      const canChat = data.status === "lobby" || data.status === "ended" || (me && me.alive && data.status !== "night");
-      chatState.textContent = canChat ? "مفتوحة" : "مغلقة";
-      chatState.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${canChat ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`;
-      chatInput.disabled = !canChat;
-      chatSendBtn.disabled = !canChat;
-
-      const chatBox = document.getElementById("chatMessages");
-      const messages = Object.values(data.chat || {}).slice(-30);
-      if (messages.length === 0) {
-        chatBox.innerHTML = `<div class="text-center text-slate-500 py-6">لا توجد رسائل بعد...</div>`;
-      } else {
-        chatBox.innerHTML = messages.map((m) => {
-          if (m.system) {
-            return `<div class="text-center px-2 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200 font-semibold">${escapeHtml(m.text)}</div>`;
-          }
-          const mine = m.senderId === STATE.playerId;
-          return `
-            <div class="flex flex-col ${mine ? 'items-start' : 'items-end'}">
-              <span class="text-[10px] text-slate-400 mb-0.5 px-1">${escapeHtml(m.sender)}</span>
-              <div class="px-3 py-1.5 rounded-2xl max-w-[90%] ${mine ? 'bg-blue-600/80 text-white' : 'bg-slate-800 text-slate-100 border border-slate-700'}">
-                ${escapeHtml(m.text)}
-              </div>
-            </div>
-          `;
-        }).join("");
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
-
-      // Dynamic Action Panel
-      renderActionPanel(data, me, isHost, players);
-    }
-
-    function renderActionPanel(data, me, isHost, players) {
-      const panel = document.getElementById("actionPanel");
-      const alivePlayers = players.filter((p) => p.alive);
-      const actions = data.actions || {};
-      const votes = data.votes || {};
-
-      if (data.status === "lobby") {
-        panel.innerHTML = `
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <h3 class="text-base font-black text-white">غرفة الانتظار (${players.length} لاعبين)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">شارك الكود <span class="font-mono text-amber-400 font-bold">${data.code}</span> مع أصدقائك، ثم ابدأ اللعبة.</p>
-            </div>
-            ${isHost
-              ? `<button onclick="startGame()" ${players.length < 3 ? 'disabled' : ''} class="btn-game w-full sm:w-auto px-8 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 text-slate-950 text-base shadow-lg">
-                  🚀 ابدأ اللعبة
-                 </button>`
-              : `<div class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-4 py-2.5 rounded-xl">في انتظار القائد لبدء اللعبة...</div>`
-            }
-          </div>
-        `;
-        return;
-      }
-
-      if (data.status === "night") {
-        let content = "";
-
-        if (!me || !me.alive) {
-          content = `<div class="text-center py-4 text-slate-400 text-sm">💀 أنت ميت وتراقب اللعبة بصمت...</div>`;
-        } else if (me.role === "mafia") {
-          const targets = alivePlayers.filter((p) => p.role !== "mafia");
-          content = `
-            <h3 class="text-sm font-black text-red-400 mb-3">🔪 اختر ضحية الليلة:</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${targets.map((p) => `
-                <button onclick="submitNightAction('mafia','${p.id}')"
-                  class="btn-game py-2.5 px-3 rounded-xl text-xs ${actions.mafiaTarget === p.id ? 'bg-red-600 text-white border-red-300' : 'bg-slate-800 hover:bg-red-900/60 text-slate-100'}">
-                  ${escapeHtml(p.name)} ${actions.mafiaTarget === p.id ? '✓' : ''}
-                </button>
-              `).join("")}
-            </div>
-          `;
-        } else if (me.role === "doctor") {
-          content = `
-            <h3 class="text-sm font-black text-emerald-400 mb-3">💊 اختر لاعباً لحمايته الليلة:</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${alivePlayers.map((p) => `
-                <button onclick="submitNightAction('doctor','${p.id}')"
-                  class="btn-game py-2.5 px-3 rounded-xl text-xs ${actions.doctorSave === p.id ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-slate-800 hover:bg-emerald-900/60 text-slate-100'}">
-                  ${escapeHtml(p.name)} ${p.id === STATE.playerId ? '(نفسك)' : ''} ${actions.doctorSave === p.id ? '✓' : ''}
-                </button>
-              `).join("")}
-            </div>
-          `;
-        } else if (me.role === "detective") {
-          const targets = alivePlayers.filter((p) => p.id !== STATE.playerId);
-          const alreadyChecked = actions.detectiveCheck && STATE.lastInvestigatedRound === data.round;
-          content = `
-            <h3 class="text-sm font-black text-blue-400 mb-3">🔍 اختر لاعباً للتحقيق في هويته:</h3>
-            ${alreadyChecked && STATE.detectiveResultText
-              ? `<div class="p-3 rounded-xl bg-blue-950/70 border border-blue-500/40 text-sm font-bold text-center text-white">${STATE.detectiveResultText}</div>`
-              : `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  ${targets.map((p) => `
-                    <button onclick="submitNightAction('detective','${p.id}')"
-                      class="btn-game py-2.5 px-3 rounded-xl text-xs bg-slate-800 hover:bg-blue-900/60 text-slate-100">
-                      ${escapeHtml(p.name)}
-                    </button>
-                  `).join("")}
-                </div>`
-            }
-          `;
-        } else {
-          content = `<div class="text-center py-4 text-slate-300 text-sm">😴 أنت نائم الآن... استمع لصوت الليل وانتظر شروق الشمس!</div>`;
-        }
-
-        // Host control to end night
-        const hostBar = isHost ? `
-          <div class="mt-4 pt-3 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400">اختيار المافيا: ${actions.mafiaTarget ? '✅' : '⏳'} • حماية الطبيب: ${actions.doctorSave ? '✅' : '⏳'}</span>
-            <button onclick="resolveNightPhase()" class="btn-game px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs">
-              ☀️ إنهاء الليل وبدء النهار
-            </button>
-          </div>
-        ` : "";
-
-        panel.innerHTML = content + hostBar;
-        return;
-      }
-
-      if (data.status === "day") {
-        panel.innerHTML = `
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <h3 class="text-base font-black text-amber-300">☀️ وقت النقاش والاتهامات</h3>
-              <p class="text-xs text-slate-300 mt-0.5">ناقشوا في الدردشة أو وجهاً لوجه من هو المشتبه فيه، ثم انتقلوا للتصويت.</p>
-            </div>
-            ${isHost
-              ? `<button onclick="startVotingPhase()" class="btn-game w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 text-white text-sm shadow-lg">
-                  🗳️ بدء التصويت
-                 </button>`
-              : `<span class="text-xs text-slate-400">في انتظار القائد لفتح التصويت...</span>`
-            }
-          </div>
-        `;
-        return;
-      }
-
-      if (data.status === "voting") {
-        const myVote = votes[STATE.playerId] || null;
-        const voteCounts = {};
-        Object.values(votes).forEach((tid) => {
-          voteCounts[tid] = (voteCounts[tid] || 0) + 1;
-        });
-
-        let content = "";
-        if (!me || !me.alive) {
-          content = `<div class="text-center py-3 text-slate-400 text-sm">💀 الأموات لا يمكنهم التصويت.</div>`;
-        } else {
-          content = `
-            <h3 class="text-sm font-black text-amber-300 mb-3">🗳️ صوّت لطرد لاعب:</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${alivePlayers.map((p) => `
-                <button onclick="castVote('${p.id}')"
-                  class="btn-game py-2.5 px-3 rounded-xl text-xs flex items-center justify-between ${myVote === p.id ? 'bg-amber-500 text-slate-950 border-amber-200' : 'bg-slate-800 hover:bg-slate-700 text-white'}">
-                  <span class="truncate">${escapeHtml(p.name)}</span>
-                  <span class="px-1.5 py-0.5 rounded bg-black/25 text-[10px]">${voteCounts[p.id] || 0}</span>
-                </button>
-              `).join("")}
-            </div>
-          `;
-        }
-
-        const hostBar = isHost ? `
-          <div class="mt-4 pt-3 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400">عدد المصوّتين: ${Object.keys(votes).length} / ${alivePlayers.length}</span>
-            <button onclick="resolveVotingPhase()" class="btn-game px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs">
-              ⚖️ إنهاء التصويت وإعلان النتيجة
-            </button>
-          </div>
-        ` : "";
-
-        panel.innerHTML = content + hostBar;
-        return;
-      }
-
-      if (data.status === "ended") {
-        panel.innerHTML = `<div class="text-center py-2 text-sm text-amber-300 font-bold">انتهت الجولة! يمكنك رؤية أدوار جميع اللاعبين في القائمة.</div>`;
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // ---------------------------------------------------------
-    // 7. Interactive HTML5 Canvas Visualization
-    // ---------------------------------------------------------
-    const canvas = document.getElementById("gameCanvas");
+    const canvas = document.getElementById("bgCanvas");
     const ctx = canvas.getContext("2d");
-    let animTime = 0;
 
-    // Stars for night atmosphere
-    const stars = Array.from({ length: 55 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.6 + 0.4,
-      speed: Math.random() * 0.02 + 0.005,
-      offset: Math.random() * Math.PI * 2
-    }));
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let angle = 0;
 
     function resizeCanvas() {
-      const container = document.getElementById("canvas-container");
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Recreate responsive particle count
+      const count = Math.min(75, Math.max(28, Math.floor((width * height) / 18000)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 2 + 1,
+        hue: Math.random() > 0.5 ? "239, 68, 68" : "245, 158, 11"
+      }));
     }
 
     window.addEventListener("resize", resizeCanvas);
 
-    function drawCanvas() {
-      animTime += 0.025;
-      const w = canvas.width / (window.devicePixelRatio || 1);
-      const h = canvas.height / (window.devicePixelRatio || 1);
-      if (w <= 0 || h <= 0) {
-        requestAnimationFrame(drawCanvas);
-        return;
-      }
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
 
-      const data = STATE.roomData;
-      const status = data ? data.status : "lobby";
-      const isNight = status === "night";
-      const isDay = status === "day";
-      const isVoting = status === "voting";
+      // Subtle Rotating Radar Circles in Center
+      const cx = width / 2;
+      const cy = height / 2;
+      const maxR = Math.min(width, height) * 0.48;
+      angle += 0.004;
 
-      // Background gradient
-      const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.7);
-      if (isDay) {
-        bgGrad.addColorStop(0, "#1e3a5f");
-        bgGrad.addColorStop(1, "#0b1322");
-      } else if (isVoting) {
-        bgGrad.addColorStop(0, "#3b1d2e");
-        bgGrad.addColorStop(1, "#0b0d17");
-      } else {
-        bgGrad.addColorStop(0, "#111a2e");
-        bgGrad.addColorStop(1, "#06080f");
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Stars (visible at night or lobby)
-      if (!isDay) {
-        stars.forEach((s) => {
-          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(animTime * 2 + s.offset));
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      const cx = w / 2;
-      const cy = h / 2;
-      const tableRx = Math.min(w * 0.36, 230);
-      const tableRy = Math.min(h * 0.32, 130);
-
-      // Outer Table Glow
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, tableRx + 10, tableRy + 10, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = isNight
-        ? "rgba(99, 102, 241, 0.25)"
-        : isVoting
-          ? "rgba(239, 68, 68, 0.3)"
-          : "rgba(245, 158, 11, 0.25)";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      // Main Round Table
-      const tableGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(tableRx, tableRy));
-      tableGrad.addColorStop(0, isDay ? "#1e293b" : "#131b2c");
-      tableGrad.addColorStop(1, "#0a0f1c");
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, tableRx, tableRy, 0, 0, Math.PI * 2);
-      ctx.fillStyle = tableGrad;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
-      ctx.stroke();
-      ctx.restore();
-
-      // Center Icon (Moon / Sun / Scales)
-      const pulse = 1 + Math.sin(animTime * 2) * 0.06;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.scale(pulse, pulse);
-      ctx.font = `${Math.min(w, h) * 0.14}px Cairo, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const centerEmoji = isNight ? "🌙" : isDay ? "☀️" : isVoting ? "⚖️" : status === "ended" ? "🏆" : "🕵️";
-      ctx.fillText(centerEmoji, 0, -4);
+      ctx.rotate(angle);
+
+      // Dashed outer ring
+      ctx.beginPath();
+      ctx.setLineDash([8, 14]);
+      ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Inner ring
+      ctx.beginPath();
+      ctx.setLineDash([4, 10]);
+      ctx.arc(0, 0, maxR * 0.72, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.09)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = "rgba(226, 232, 240, 0.7)";
-      ctx.font = "bold 12px Cairo, sans-serif";
-      ctx.textAlign = "center";
-      const centerLabel = isNight ? "الليل" : isDay ? "النهار" : isVoting ? "تصويت" : status === "ended" ? "انتهت" : "طاولة اللعب";
-      ctx.fillText(centerLabel, cx, cy + Math.min(w, h) * 0.11);
+      // Update & Draw Particles + Connecting Lines
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
 
-      // Draw Players Around Table
-      if (data && data.players) {
-        const players = Object.values(data.players);
-        const total = players.length;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        players.forEach((p, idx) => {
-          const angle = (idx / Math.max(1, total)) * Math.PI * 2 - Math.PI / 2;
-          const px = cx + Math.cos(angle) * (tableRx + 28);
-          const py = cy + Math.sin(angle) * (tableRy + 26);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.hue}, 0.65)`;
+        ctx.fill();
 
-          const isMe = p.id === STATE.playerId;
-          const radius = Math.min(24, Math.max(17, Math.min(w, h) * 0.065));
-
-          // Highlight ring for self
-          if (isMe && p.alive) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
             ctx.beginPath();
-            ctx.arc(px, py, radius + 5 + Math.sin(animTime * 3) * 1.8, 0, Math.PI * 2);
-            ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
-            ctx.lineWidth = 2.5;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(148, 163, 184, ${0.14 * (1 - dist / 130)})`;
+            ctx.lineWidth = 0.8;
             ctx.stroke();
           }
-
-          // Avatar Circle
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fillStyle = p.alive ? `hsl(${p.avatarHue || 210}, 55%, 35%)` : "#1e293b";
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = p.alive ? (isMe ? "#fbbf24" : "rgba(255,255,255,0.45)") : "rgba(239,68,68,0.6)";
-          ctx.stroke();
-
-          // Avatar Emoji / Initial
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `bold ${Math.round(radius * 0.85)}px Cairo, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          if (!p.alive) {
-            ctx.fillText("💀", px, py + 1);
-          } else if (status === "ended" && p.role && ROLES[p.role]) {
-            ctx.fillText(ROLES[p.role].emoji, px, py + 1);
-          } else {
-            ctx.fillText(p.name ? p.name.charAt(0).toUpperCase() : "?", px, py + 1);
-          }
-
-          // Name Tag Pill
-          const displayName = p.name.length > 9 ? p.name.slice(0, 9) + "…" : p.name;
-          ctx.font = "bold 11px Cairo, sans-serif";
-          const tw = ctx.measureText(displayName).width + 12;
-          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-          ctx.beginPath();
-          ctx.roundRect(px - tw / 2, py + radius + 5, tw, 18, 6);
-          ctx.fill();
-
-          ctx.fillStyle = p.alive ? "#f8fafc" : "#f87171";
-          ctx.fillText(displayName, px, py + radius + 14);
-        });
+        }
       }
 
-      requestAnimationFrame(drawCanvas);
+      requestAnimationFrame(animateCanvas);
     }
 
-    // Initialize on load
     window.onload = function () {
-      const savedName = localStorage.getItem("mafia_player_name");
-      if (savedName) {
-        document.getElementById("playerNameInput").value = savedName;
-      }
       resizeCanvas();
-      drawCanvas();
+      animateCanvas();
     };
   </script>
 </body>
