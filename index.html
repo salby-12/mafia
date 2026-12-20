@@ -19,11 +19,10 @@
 
   <style>
     :root {
-      --bg-night: #050811;
+      --bg-night: #04060d;
       --accent-red: #ef4444;
       --accent-gold: #f59e0b;
       --accent-green: #10b981;
-      --accent-blue: #3b82f6;
     }
 
     * {
@@ -36,65 +35,84 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #151f38 0%, #050811 72%);
+      background: radial-gradient(circle at top, #171022 0%, #04060d 72%);
       color: #f8fafc;
       overflow-x: hidden;
-      transition: background 0.8s ease;
+      transition: background 0.7s ease;
     }
 
     body.phase-day {
-      background: radial-gradient(circle at top, #1a355b 0%, #080f1d 78%);
+      background: radial-gradient(circle at top, #183254 0%, #060b16 78%);
     }
 
     body.phase-voting {
-      background: radial-gradient(circle at top, #3d1828 0%, #070a12 78%);
+      background: radial-gradient(circle at top, #3d111f 0%, #05070d 78%);
+    }
+
+    /* Fast Loading Overlay */
+    #appLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #04060d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #appLoader.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .spinner-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 4px solid rgba(239, 68, 68, 0.15);
+      border-top-color: #ef4444;
+      animation: spin 0.7s linear infinite;
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.35);
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* Glass Panels */
     .glass-panel {
-      background: rgba(13, 20, 36, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: rgba(11, 16, 30, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
     }
 
-    /* App-like Buttons */
+    /* App Buttons */
     .btn-app {
       position: relative;
-      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease;
       font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .btn-app:active {
-      transform: scale(0.95);
-    }
-    .btn-app:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .btn-app:active { transform: scale(0.95); }
+    .btn-app:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
     /* Role Card Glows */
     .role-mafia {
       background: linear-gradient(135deg, #450a0a 0%, #991b1b 100%);
-      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
-      border-color: rgba(248, 113, 113, 0.5);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.4);
+      border-color: rgba(248, 113, 113, 0.55);
     }
     .role-doctor {
       background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
       box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
       border-color: rgba(52, 211, 153, 0.5);
     }
-    .role-detective {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-      box-shadow: 0 0 28px rgba(59, 130, 246, 0.35);
-      border-color: rgba(96, 165, 250, 0.5);
-    }
     .role-citizen {
-      background: linear-gradient(135deg, #334155 0%, #475569 100%);
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
       box-shadow: 0 0 22px rgba(148, 163, 184, 0.25);
-      border-color: rgba(203, 213, 225, 0.4);
+      border-color: rgba(203, 213, 225, 0.35);
     }
 
     /* Canvas Container */
@@ -105,26 +123,22 @@
       max-height: 410px;
       border-radius: 1.5rem;
       overflow: hidden;
-      background: rgba(6, 10, 19, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+      background: rgba(5, 8, 15, 0.94);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.85);
     }
     @media (max-width: 640px) {
       #canvas-container {
         aspect-ratio: 1 / 1;
-        max-height: 340px;
+        max-height: 330px;
       }
     }
-    #gameCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #gameCanvas { width: 100%; height: 100%; display: block; }
 
     /* Scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
 
     /* Toast */
     #toast-container {
@@ -132,7 +146,7 @@
       top: 1rem;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 9999;
+      z-index: 99990;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -142,55 +156,70 @@
     }
     .toast {
       pointer-events: auto;
-      animation: slideDown 0.25s ease forwards;
+      animation: slideDown 0.22s ease forwards;
     }
     @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-14px); }
+      from { opacity: 0; transform: translateY(-12px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Bottom Navigation Bar (Mobile App Feel) */
+    /* Bottom Nav */
     .bottom-nav {
-      background: rgba(10, 16, 29, 0.92);
+      background: rgba(8, 12, 24, 0.94);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
     }
   </style>
 </head>
 <body class="flex flex-col min-h-screen pb-16 sm:pb-0">
 
+  <!-- ==================== FAST LOADING SCREEN ==================== -->
+  <div id="appLoader">
+    <div class="spinner-ring mb-4"></div>
+    <div class="text-sm font-black tracking-wider text-slate-200">جاري التحقق السريع...</div>
+    <div class="text-[11px] text-slate-500 mt-1">مافيا أونلاين برو</div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
-  <!-- ==================== BAN OVERLAY ==================== -->
-  <div id="banOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-lg flex-col items-center justify-center p-6 text-center">
-    <div class="glass-panel rounded-3xl p-8 max-w-md w-full border border-red-500/40">
-      <div class="text-6xl mb-4">🚫</div>
-      <h2 class="text-2xl font-black text-red-400 mb-2">حسابك محظور مؤقتاً</h2>
-      <p id="banReasonText" class="text-slate-300 text-sm mb-4">تم حظر حسابك من طرف إدارة الموقع.</p>
-      <div class="bg-slate-900/90 border border-red-500/30 rounded-2xl p-4 mb-5">
-        <div class="text-xs text-slate-400 mb-1">الوقت المتبقي لفك الحظر</div>
-        <div id="banCountdown" class="text-3xl font-mono font-black text-amber-400">--:--</div>
+  <!-- ==================== STRICT BAN OVERLAY (NO LOGOUT BUTTON) ==================== -->
+  <div id="banOverlay" class="hidden fixed inset-0 z-[99998] bg-[#04050a] flex-col items-center justify-center p-6 text-center">
+    <div class="glass-panel rounded-3xl p-8 max-w-md w-full border border-red-600/60 shadow-2xl shadow-red-950/60">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-red-600/15 border border-red-500/40 flex items-center justify-center">
+        <svg class="w-11 h-11 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        </svg>
       </div>
-      <button onclick="logoutAccount()" class="btn-app w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-sm">
-        تسجيل الخروج
-      </button>
+      <h2 class="text-2xl font-black text-red-500 mb-2">حسابك محظور</h2>
+      <p id="banReasonText" class="text-slate-300 text-sm mb-5 leading-relaxed">تم حظر حسابك من طرف إدارة الموقع.</p>
+      <div class="bg-slate-950/90 border border-red-500/35 rounded-2xl p-4">
+        <div class="text-xs text-slate-400 mb-1">الوقت المتبقي لفك الحظر</div>
+        <div id="banCountdown" class="text-3xl font-mono font-black text-amber-400 tracking-widest">--:--</div>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-4">سيُفتح الموقع تلقائياً بمجرد انتهاء المدة أو فك الحظر.</p>
     </div>
   </div>
 
   <!-- ==================== INVITE POPUP MODAL ==================== -->
-  <div id="inviteModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border border-amber-500/40">
-      <div class="text-5xl mb-2 animate-bounce">💌</div>
-      <h3 class="text-xl font-black text-white mb-1">دعوة للعب!</h3>
+  <div id="inviteModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border border-amber-500/50 shadow-2xl">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center animate-bounce">
+        <svg class="w-9 h-9 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-black text-white mb-1">دعوة عاجلة للعب!</h3>
       <p id="inviteModalText" class="text-sm text-slate-300 mb-5">يدعوك صديقك للانضمام إلى غرفة مافيا الآن.</p>
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="respondToInvite(true)" class="btn-app py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm">
-          ✅ قبول
+        <button onclick="respondToInvite(true)" class="btn-app py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          قبول
         </button>
-        <button onclick="respondToInvite(false)" class="btn-app py-3 rounded-2xl bg-red-600/80 hover:bg-red-500 text-white text-sm">
-          ❌ رفض
+        <button onclick="respondToInvite(false)" class="btn-app py-3 rounded-2xl bg-red-600/85 hover:bg-red-500 text-white text-sm flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          رفض
         </button>
       </div>
     </div>
@@ -198,10 +227,15 @@
 
   <!-- ==================== ADMIN LOGIN MODAL ==================== -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full border border-red-500/35">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full border border-red-500/40">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-black text-white">🛡️ دخول الإدارة</h3>
-        <button onclick="closeAdminLogin()" class="text-slate-400 hover:text-white text-xl">✕</button>
+        <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          دخول الإدارة
+        </h3>
+        <button onclick="closeAdminLogin()" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <p class="text-xs text-slate-400 mb-3">أدخل الرمز السري الخاص بالأدمن:</p>
       <input id="adminCodeInput" type="password" inputmode="numeric" placeholder="••••••••"
@@ -214,9 +248,11 @@
 
   <!-- ==================== HEADER ==================== -->
   <header class="w-full max-w-6xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
-      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 to-rose-900 flex items-center justify-center text-xl shadow-lg border border-red-400/30">
-        🕵️
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="if(STATE.user) switchTab('home')">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 to-rose-950 flex items-center justify-center shadow-lg border border-red-400/35">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c2.5 0 4.5 2 4.5 4.5V9H7.5V6.5C7.5 4 9.5 2 12 2z"/><path d="M3 10h18"/><path d="M5 10l2 9h10l2-9"/>
+        </svg>
       </div>
       <div>
         <h1 class="text-lg sm:text-xl font-black text-white leading-none">
@@ -227,11 +263,20 @@
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button onclick="toggleSound()" class="btn-app px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-sm" title="الصوت">
-        <span id="soundIcon">🔊</span>
+      <!-- Horror Music Toggle -->
+      <button onclick="toggleHorrorMusic()" id="musicBtn" class="btn-app px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-300 text-xs flex items-center gap-1" title="موسيقى الرعب">
+        <svg id="musicIconOn" class="w-4 h-4 text-red-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg id="musicIconOff" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v9a3 3 0 1 1-2-2.82"/><path d="M12 4.5L21 3v10"/></svg>
       </button>
-      <button onclick="openAdminLogin()" class="btn-app px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900/80 border-red-500/30 text-red-200 text-xs font-bold">
-        🛡️ Admin
+      <!-- SFX Toggle -->
+      <button onclick="toggleSound()" class="btn-app px-2.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-200" title="الأصوات">
+        <svg id="sfxIconOn" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="sfxIconOff" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <!-- Admin Button -->
+      <button onclick="openAdminLogin()" class="btn-app px-3 py-2 rounded-xl bg-red-950/75 hover:bg-red-900/80 border-red-500/35 text-red-200 text-xs font-bold flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin
       </button>
       <button id="headerLogoutBtn" onclick="logoutAccount()" class="hidden btn-app px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">
         خروج
@@ -239,25 +284,31 @@
     </div>
   </header>
 
-  <!-- Desktop Navigation Pills -->
+  <!-- Desktop Nav -->
   <nav id="desktopNav" class="hidden sm:flex w-full max-w-6xl mx-auto px-4 py-1 gap-2">
-    <button onclick="switchTab('home')" data-tab="home" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-red-600 text-white">🏠 الرئيسية</button>
-    <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-slate-800/80 text-slate-300">🏆 المتصدرون</button>
-    <button onclick="switchTab('profile')" data-tab="profile" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-slate-800/80 text-slate-300">👤 البروفايل</button>
+    <button onclick="switchTab('home')" data-tab="home" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-red-600 text-white flex items-center gap-1.5">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>الرئيسية
+    </button>
+    <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-slate-800/80 text-slate-300 flex items-center gap-1.5">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>المتصدرون
+    </button>
+    <button onclick="switchTab('profile')" data-tab="profile" class="nav-pill btn-app px-4 py-2 rounded-xl text-xs bg-slate-800/80 text-slate-300 flex items-center gap-1.5">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>البروفايل
+    </button>
   </nav>
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-3 flex flex-col">
 
-    <!-- ========== VIEW: AUTH (LOGIN / REGISTER) ========== -->
-    <section id="view-auth" class="my-auto w-full max-w-md mx-auto">
+    <!-- ========== VIEW: AUTH ========== -->
+    <section id="view-auth" class="hidden my-auto w-full max-w-md mx-auto">
       <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold mb-4">
           <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-          تسجيل الدخول أو حساب جديد
+          تسجيل الدخول أو إنشاء حساب
         </div>
         <h2 class="text-2xl font-black text-white mb-2">أهلاً بك في مافيا الحي!</h2>
-        <p class="text-slate-400 text-xs sm:text-sm mb-6">أدخل اسمك وكلمة المرور للدخول فوراً. إذا كان الاسم جديداً سيتم إنشاء حسابك تلقائياً.</p>
+        <p class="text-slate-400 text-xs sm:text-sm mb-6">حسابك يُحفظ بقوة في جهازك وقاعدة البيانات لتدخل تلقائياً كل مرة.</p>
 
         <form onsubmit="handleAuthSubmit(event)" class="space-y-4 text-right">
           <div>
@@ -272,20 +323,17 @@
           </div>
           <button id="authSubmitBtn" type="submit"
             class="btn-app w-full py-3.5 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-base shadow-lg">
-            🚀 دخول إلى اللعبة
+            دخول إلى اللعبة
           </button>
         </form>
       </div>
     </section>
 
-    <!-- ========== VIEW: HOME (CREATE ROOM & ONLINE PLAYERS) ========== -->
+    <!-- ========== VIEW: HOME ========== -->
     <section id="view-home" class="hidden w-full flex-col gap-4">
-      <!-- User Quick Summary Card -->
       <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div id="homeAvatar" class="w-14 h-14 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-3xl shadow-inner">
-            😎
-          </div>
+          <div id="homeAvatar" class="w-14 h-14 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center overflow-hidden shadow-inner"></div>
           <div>
             <div class="flex items-center gap-2">
               <h2 id="homePlayerName" class="text-lg sm:text-xl font-black text-white">...</h2>
@@ -294,17 +342,17 @@
             <div class="w-40 sm:w-52 h-2 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
               <div id="homeXpBar" class="h-full bg-gradient-to-l from-amber-400 to-red-500 rounded-full" style="width: 0%;"></div>
             </div>
-            <p id="homeXpText" class="text-[10px] text-slate-400 mt-0.5">0 / 100 XP</p>
+            <p id="homeXpText" class="text-[10px] text-slate-400 mt-0.5">0 XP</p>
           </div>
         </div>
 
         <button onclick="createRoom()"
-          class="btn-app w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-sm sm:text-base shadow-lg shadow-red-900/40">
-          ✨ إنشاء غرفة جديدة ودعوة الأصدقاء
+          class="btn-app w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-l from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-sm sm:text-base shadow-lg shadow-red-900/40 flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          إنشاء غرفة جديدة ودعوة الأصدقاء
         </button>
       </div>
 
-      <!-- Online Users Panel -->
       <div class="glass-panel rounded-3xl p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
@@ -313,40 +361,38 @@
           </div>
           <span id="onlineCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300">0</span>
         </div>
-        <div id="homeOnlineList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
-          <div class="text-center text-slate-500 text-xs py-6 col-span-full">جاري تحميل اللاعبين المتصلين...</div>
-        </div>
+        <div id="homeOnlineList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
       </div>
     </section>
 
     <!-- ========== VIEW: LEADERBOARD ========== -->
     <section id="view-leaderboard" class="hidden w-full flex-col gap-4">
       <div class="glass-panel rounded-3xl p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-xl font-black text-white">🏆 لوحة المتصدرين</h2>
-            <p class="text-xs text-slate-400">أقوى اللاعبين في الحي مرتبين حسب المستوى والنقاط</p>
-          </div>
-        </div>
+        <h2 class="text-xl font-black text-white mb-1">لوحة المتصدرين</h2>
+        <p class="text-xs text-slate-400 mb-4">أقوى اللاعبين مرتبين حسب المستوى ونقاط الخبرة</p>
         <div id="leaderboardList" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
       </div>
     </section>
 
-    <!-- ========== VIEW: PROFILE ========== -->
+    <!-- ========== VIEW: PROFILE (WITH REAL PHOTO UPLOAD) ========== -->
     <section id="view-profile" class="hidden w-full max-w-2xl mx-auto flex-col gap-4">
       <div class="glass-panel rounded-3xl p-5 sm:p-7">
-        <div class="flex items-center gap-4 mb-5">
-          <div id="profileBigAvatar" class="w-20 h-20 rounded-3xl bg-slate-800 border-2 border-amber-500/50 flex items-center justify-center text-5xl shadow-xl">
-            😎
-          </div>
-          <div>
+        <div class="flex flex-wrap items-center gap-4 mb-5">
+          <div id="profileBigAvatar" class="w-20 h-20 rounded-3xl bg-slate-800 border-2 border-amber-500/50 flex items-center justify-center overflow-hidden shadow-xl"></div>
+          <div class="flex-1 min-w-[160px]">
             <h2 id="profileName" class="text-2xl font-black text-white">...</h2>
             <span id="profileLevel" class="inline-block mt-1 text-xs font-bold px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">المستوى 1</span>
+            <div class="mt-2.5">
+              <label for="realPhotoInput" class="btn-app inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-600/85 hover:bg-blue-500 text-white text-xs cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                رفع صورة حقيقية من جهازك
+              </label>
+              <input id="realPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleRealPhotoUpload(event)" />
+            </div>
           </div>
         </div>
 
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6 text-center">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5 text-center">
           <div class="bg-slate-900/70 border border-slate-700/70 rounded-2xl p-3">
             <div id="statGames" class="text-xl sm:text-2xl font-black text-white">0</div>
             <div class="text-[11px] text-slate-400 font-bold">مباريات</div>
@@ -361,13 +407,11 @@
           </div>
         </div>
 
-        <!-- Avatar Selector -->
         <div class="mb-4">
-          <label class="block text-xs font-bold text-slate-300 mb-2">اختر صورتك الرمزية (Avatar)</label>
+          <label class="block text-xs font-bold text-slate-300 mb-2">أو اختر أيقونة SVG احترافية:</label>
           <div id="avatarPicker" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Bio Editor -->
         <div class="mb-5">
           <label class="block text-xs font-bold text-slate-300 mb-1.5">النبذة الشخصية (Bio)</label>
           <textarea id="profileBioInput" rows="2" maxlength="80" placeholder="اكتب جملة تعريفية قصيرة تظهر للجميع..."
@@ -375,7 +419,7 @@
         </div>
 
         <button onclick="saveProfile()" class="btn-app w-full py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-sm">
-          💾 حفظ التعديلات
+          حفظ التعديلات
         </button>
       </div>
     </section>
@@ -385,25 +429,20 @@
       <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-red-500/30">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/70">
           <div>
-            <h2 class="text-xl font-black text-red-400">🛡️ لوحة تحكم الأدمن</h2>
+            <h2 class="text-xl font-black text-red-400">لوحة تحكم الأدمن</h2>
             <p class="text-xs text-slate-400">مراقبة الحسابات، كلمات المرور، والحظر الفوري (Runtime Ban)</p>
           </div>
-          <button onclick="switchTab('home')" class="btn-app px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">
-            رجوع للموقع
-          </button>
+          <button onclick="switchTab('home')" class="btn-app px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">رجوع</button>
         </div>
-
         <div id="adminUsersList" class="space-y-3 max-h-[68vh] overflow-y-auto pr-1"></div>
       </div>
     </section>
 
     <!-- ========== VIEW: ACTIVE GAME ROOM ========== -->
     <section id="view-game" class="hidden w-full flex-col gap-4 pb-4">
-
-      <!-- Phase Banner -->
       <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div id="phaseIcon" class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-xl">⏳</div>
+          <div id="phaseIcon" class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center"></div>
           <div>
             <div class="flex items-center gap-2">
               <h2 id="phaseTitle" class="text-base sm:text-lg font-black text-white">في انتظار اللاعبين</h2>
@@ -418,34 +457,30 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Canvas + Action Panel -->
         <div class="lg:col-span-8 flex flex-col gap-4">
           <div id="canvas-container">
             <canvas id="gameCanvas"></canvas>
-            <div id="winnerOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex-col items-center justify-center text-center p-6 z-20">
-              <div id="winnerEmoji" class="text-6xl mb-2">🏆</div>
+            <div id="winnerOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex-col items-center justify-center text-center p-6 z-20">
+              <div id="winnerIcon" class="mb-3"></div>
               <h3 id="winnerTitle" class="text-3xl font-black text-amber-400 mb-2">انتهت اللعبة!</h3>
               <p id="winnerDesc" class="text-slate-200 text-sm max-w-md mb-5"></p>
               <button id="playAgainBtn" onclick="resetGameToLobby()" class="hidden btn-app px-7 py-3 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-sm">
-                🔄 جولة جديدة
+                جولة جديدة
               </button>
               <p id="waitingHostReset" class="hidden text-xs text-slate-400">في انتظار قائد الغرفة لبدء جولة جديدة...</p>
             </div>
           </div>
-
           <div id="actionPanel" class="glass-panel rounded-3xl p-4 sm:p-5"></div>
         </div>
 
-        <!-- Side Panel: Role + Chat + Room Invite -->
         <div class="lg:col-span-4 flex flex-col gap-4">
-          <!-- My Secret Role -->
           <div id="myRoleCard" class="hidden rounded-3xl p-4 border transition-all duration-500">
             <div class="flex items-center justify-between mb-1">
               <span class="text-[11px] font-bold text-white/80">دورك السري</span>
               <span id="myStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/30 text-white">حي</span>
             </div>
             <div class="flex items-center gap-3 mt-2">
-              <div id="myRoleEmoji" class="text-4xl bg-black/25 w-14 h-14 rounded-2xl flex items-center justify-center">❓</div>
+              <div id="myRoleIcon" class="w-14 h-14 bg-black/25 rounded-2xl flex items-center justify-center"></div>
               <div>
                 <h3 id="myRoleName" class="text-xl font-black text-white">...</h3>
                 <p id="myRoleDesc" class="text-xs text-white/85 mt-0.5">...</p>
@@ -453,16 +488,14 @@
             </div>
           </div>
 
-          <!-- Invite Online Friends (In Lobby) -->
           <div id="roomInviteBox" class="glass-panel rounded-3xl p-4">
-            <h3 class="font-bold text-sm text-amber-300 mb-2">📩 دعوة لاعبين متصلين</h3>
+            <h3 class="font-bold text-sm text-amber-300 mb-2">دعوة لاعبين متصلين</h3>
             <div id="roomOnlineInvites" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs"></div>
           </div>
 
-          <!-- Chat -->
-          <div class="glass-panel rounded-3xl p-4 flex flex-col h-[270px]">
+          <div class="glass-panel rounded-3xl p-4 flex flex-col h-[265px]">
             <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/70">
-              <span class="font-bold text-sm text-white">💬 دردشة الغرفة</span>
+              <span class="font-bold text-sm text-white">دردشة الغرفة</span>
               <span id="chatStateLabel" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">مفتوحة</span>
             </div>
             <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs"></div>
@@ -478,24 +511,22 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Nav -->
   <nav id="mobileNav" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav px-3 py-2 flex items-center justify-around">
     <button onclick="switchTab('home')" data-tab="home" class="mob-nav-btn flex flex-col items-center text-[11px] font-bold text-red-400">
-      <span class="text-lg">🏠</span>الرئيسية
+      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>الرئيسية
     </button>
     <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="mob-nav-btn flex flex-col items-center text-[11px] font-bold text-slate-400">
-      <span class="text-lg">🏆</span>المتصدرون
+      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>المتصدرون
     </button>
     <button onclick="switchTab('profile')" data-tab="profile" class="mob-nav-btn flex flex-col items-center text-[11px] font-bold text-slate-400">
-      <span class="text-lg">👤</span>البروفايل
+      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>البروفايل
     </button>
   </nav>
 
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    // ---------------------------------------------------------
     // 1. Firebase Config
-    // ---------------------------------------------------------
     window.LILITH_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A",
       authDomain: "patchisi-online-game.firebaseapp.com",
@@ -506,24 +537,34 @@
       appId: "1:505649893262:web:616a91f0359b7ddd099edf",
       measurementId: "G-V4CEPP768E"
     };
-
-    if (!firebase.apps.length) {
-      firebase.initializeApp(window.LILITH_FIREBASE_CONFIG);
-    }
+    if (!firebase.apps.length) firebase.initializeApp(window.LILITH_FIREBASE_CONFIG);
     const db = firebase.database();
 
-    // ---------------------------------------------------------
-    // 2. Constants & State
-    // ---------------------------------------------------------
-    const ADMIN_SECRET_CODE = "20102010";
-    const AVATARS = ["😎", "🕵️", "🦊", "🦁", "🐺", "🧛", "🤖", "👑", "🔥", "⚡", "🎭", "💀"];
-    const ROLES = {
-      mafia: { name: "مافيا", emoji: "🔪", desc: "اختر ضحية كل ليلة لتصفية المواطنين دون أن يكشفوك.", cardClass: "role-mafia" },
-      doctor: { name: "طبيب", emoji: "💊", desc: "اختر لاعباً كل ليلة لحمايته من القتل.", cardClass: "role-doctor" },
-      detective: { name: "محقق", emoji: "🔍", desc: "اختر لاعباً كل ليلة لكشف هويته السرية.", cardClass: "role-detective" },
-      citizen: { name: "مواطن", emoji: "🧑‍🌾", desc: "راقب النقاش وصوّت لطرد المافيا في النهار.", cardClass: "role-citizen" }
+    // 2. SVG Icon Library (No Emojis)
+    const SVG_AVATARS = {
+      mask: `<svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" class="w-7 h-7"><path d="M2 12c2-6 7-8 10-8s8 2 10 8c-2 6-7 8-10 8s-8-2-10-8z"/><circle cx="9" cy="11" r="1.5" fill="#f87171"/><circle cx="15" cy="11" r="1.5" fill="#f87171"/></svg>`,
+      skull: `<svg viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" class="w-7 h-7"><circle cx="12" cy="10" r="7"/><path d="M9 17v3h6v-3"/><circle cx="9.5" cy="10" r="1.2" fill="#e2e8f0"/><circle cx="14.5" cy="10" r="1.2" fill="#e2e8f0"/></svg>`,
+      crown: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" class="w-7 h-7"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg>`,
+      flame: `<svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" class="w-7 h-7"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 0-8z"/></svg>`,
+      bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" class="w-7 h-7"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      shield: `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" class="w-7 h-7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      ghost: `<svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" class="w-7 h-7"><path d="M12 2a7 7 0 0 0-7 7v11l3-2 2 2 2-2 2 2 2-2 3 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1" fill="#c084fc"/><circle cx="14.5" cy="10" r="1" fill="#c084fc"/></svg>`,
+      target: `<svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" class="w-7 h-7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/></svg>`
     };
 
+    const ROLE_SVGS = {
+      mafia: `<svg class="w-8 h-8 text-red-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 3.5l6 6L9 21H3v-6L14.5 3.5z"/><path d="M13 5l6 6"/></svg>`,
+      doctor: `<svg class="w-8 h-8 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4" stroke-width="2"/></svg>`,
+      citizen: `<svg class="w-8 h-8 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+    };
+
+    const ROLES = {
+      mafia: { name: "مافيا", desc: "اختر ضحية كل ليلة مع شريكك لتصفية المواطنين.", cardClass: "role-mafia" },
+      doctor: { name: "طبيب", desc: "اختر لاعباً كل ليلة لحمايته من القتل.", cardClass: "role-doctor" },
+      citizen: { name: "مواطن", desc: "راقب النقاش وصوّت لطرد المافيا في النهار.", cardClass: "role-citizen" }
+    };
+
+    const ADMIN_SECRET_CODE = "20102010";
     const STATE = {
       user: null,
       allUsers: {},
@@ -533,64 +574,159 @@
       roomData: null,
       currentInvite: null,
       soundEnabled: true,
+      horrorMusicOn: false,
       lastPhase: null,
-      detectiveResultText: null,
-      lastInvestigatedRound: 0,
-      xpAwardedForRoomRound: null
+      xpAwardedKey: null
     };
 
     let banTimerInterval = null;
     let audioCtx = null;
+    let horrorNodes = null;
+    const loadedPhotoCache = {};
 
-    // ---------------------------------------------------------
-    // 3. Sound Effects (Web Audio API)
-    // ---------------------------------------------------------
+    function hideLoader() {
+      const l = document.getElementById("appLoader");
+      if (l) l.classList.add("loaded");
+    }
+
+    // Helper to render avatar (Real photo OR SVG)
+    function getAvatarHtml(avatarVal, sizeClass = "w-full h-full") {
+      if (avatarVal && avatarVal.startsWith("data:image")) {
+        return `<img src="${avatarVal}" class="${sizeClass} object-cover" alt="avatar" />`;
+      }
+      return SVG_AVATARS[avatarVal] || SVG_AVATARS.mask;
+    }
+
+    // 3. Loud Web Audio SFX + Horror Background Drone
+    function ensureAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
     function playSound(type) {
       if (!STATE.soundEnabled) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
+        ensureAudioCtx();
+        const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-        if (type === "click") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now); osc.stop(now + 0.08);
-        } else if (type === "invite") {
+
+        if (type === "tap") {
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.setValueAtTime(660, now + 0.12);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.start(now); osc.stop(now + 0.3);
-        } else if (type === "night") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(210, now);
-          osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
-          gain.gain.setValueAtTime(0.12, now);
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.09);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === "invite") {
+          // Loud Urgent Invite Siren
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.connect(gain2); gain2.connect(audioCtx.destination);
+          osc.type = "square"; osc2.type = "sawtooth";
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.setValueAtTime(880, now + 0.12);
+          osc.frequency.setValueAtTime(580, now + 0.24);
+          osc.frequency.setValueAtTime(980, now + 0.36);
+          osc2.frequency.setValueAtTime(290, now);
+          gain.gain.setValueAtTime(0.25, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          gain2.gain.setValueAtTime(0.15, now);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
           osc.start(now); osc.stop(now + 0.55);
+          osc2.start(now); osc2.stop(now + 0.55);
+        } else if (type === "night") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(130, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.75);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+          osc.start(now); osc.stop(now + 0.8);
         } else if (type === "day") {
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(330, now);
-          osc.frequency.exponentialRampToValueAtTime(554, now + 0.4);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now); osc.stop(now + 0.45);
+          osc.frequency.setValueAtTime(290, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.45);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now); osc.stop(now + 0.5);
         }
       } catch (e) {}
     }
 
     function toggleSound() {
       STATE.soundEnabled = !STATE.soundEnabled;
-      document.getElementById("soundIcon").textContent = STATE.soundEnabled ? "🔊" : "🔇";
-      showToast(STATE.soundEnabled ? "تم تفعيل الصوت" : "تم كتم الصوت");
+      document.getElementById("sfxIconOn").classList.toggle("hidden", !STATE.soundEnabled);
+      document.getElementById("sfxIconOff").classList.toggle("hidden", STATE.soundEnabled);
+      if (STATE.soundEnabled) playSound("tap");
     }
+
+    function toggleHorrorMusic() {
+      STATE.horrorMusicOn = !STATE.horrorMusicOn;
+      document.getElementById("musicIconOn").classList.toggle("hidden", !STATE.horrorMusicOn);
+      document.getElementById("musicIconOff").classList.toggle("hidden", STATE.horrorMusicOn);
+      if (STATE.horrorMusicOn) {
+        startHorrorMusic();
+        showToast("تم تشغيل موسيقى الرعب", "warning");
+      } else {
+        stopHorrorMusic();
+        showToast("تم إيقاف موسيقى الرعب");
+      }
+    }
+
+    function startHorrorMusic() {
+      try {
+        ensureAudioCtx();
+        stopHorrorMusic();
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.11, audioCtx.currentTime);
+        master.connect(audioCtx.destination);
+
+        const drone1 = audioCtx.createOscillator();
+        drone1.type = "sawtooth";
+        drone1.frequency.setValueAtTime(55, audioCtx.currentTime); // Deep A1
+
+        const drone2 = audioCtx.createOscillator();
+        drone2.type = "sine";
+        drone2.frequency.setValueAtTime(58.27, audioCtx.currentTime); // Dissonant eerie beat
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(210, audioCtx.currentTime);
+
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.frequency.setValueAtTime(0.18, audioCtx.currentTime);
+        lfoGain.gain.setValueAtTime(95, audioCtx.currentTime);
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+
+        drone1.connect(filter);
+        drone2.connect(filter);
+        filter.connect(master);
+
+        drone1.start(); drone2.start(); lfo.start();
+        horrorNodes = { master, drone1, drone2, lfo };
+      } catch (e) {}
+    }
+
+    function stopHorrorMusic() {
+      if (horrorNodes) {
+        try {
+          horrorNodes.drone1.stop();
+          horrorNodes.drone2.stop();
+          horrorNodes.lfo.stop();
+          horrorNodes.master.disconnect();
+        } catch (e) {}
+        horrorNodes = null;
+      }
+    }
+
+    // Global tap sound for every button
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("button")) playSound("tap");
+    }, true);
 
     function showToast(msg, type = "info") {
       const container = document.getElementById("toast-container");
@@ -604,7 +740,7 @@
       el.className = `toast px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold text-center ${colors[type] || colors.info}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 2800);
+      setTimeout(() => el.remove(), 2600);
     }
 
     function safeKey(name) {
@@ -619,9 +755,7 @@
       return Math.floor(xp / 100) + 1;
     }
 
-    // ---------------------------------------------------------
-    // 4. Authentication (Name + Password stored in Firebase)
-    // ---------------------------------------------------------
+    // 4. Strong Persistent Auth & Instant Ban Gate
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const name = document.getElementById("authNameInput").value.trim();
@@ -636,17 +770,15 @@
         const snap = await db.ref(`mafia_users/${id}`).once("value");
         if (snap.exists()) {
           const existing = snap.val();
-          if (existing.password !== pass) {
-            return showToast("كلمة المرور غير صحيحة لهذا الحساب!", "error");
-          }
+          if (existing.password !== pass) return showToast("كلمة المرور غير صحيحة!", "error");
           loginSuccess(existing);
         } else {
           const newUser = {
             id,
             name,
             password: pass,
-            avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
-            bio: "لاعب جديد في مافيا الحي 😎",
+            avatar: "mask",
+            bio: "لاعب جديد في مافيا الحي",
             xp: 0,
             wins: 0,
             losses: 0,
@@ -656,11 +788,9 @@
             createdAt: firebase.database.ServerValue.TIMESTAMP
           };
           await db.ref(`mafia_users/${id}`).set(newUser);
-          showToast("تم إنشاء حسابك بنجاح! 🎉", "success");
           loginSuccess(newUser);
         }
       } catch (err) {
-        console.error(err);
         showToast("خطأ في الاتصال بقاعدة البيانات", "error");
       } finally {
         btn.disabled = false;
@@ -671,13 +801,14 @@
       STATE.user = user;
       localStorage.setItem("mafia_auth_id", user.id);
       localStorage.setItem("mafia_auth_pass", user.password);
+      localStorage.setItem("mafia_user_cache", JSON.stringify(user));
 
-      // Register online presence
+      // Presence
       const presRef = db.ref(`mafia_presence/${user.id}`);
       presRef.set({ id: user.id, name: user.name, online: true, ts: firebase.database.ServerValue.TIMESTAMP });
       presRef.onDisconnect().remove();
 
-      // Listen for incoming invites
+      // Listen for incoming invites (Loud Sound)
       db.ref(`mafia_invites/${user.id}`).on("value", (snap) => {
         if (!snap.exists() || STATE.roomCode) {
           document.getElementById("inviteModal").classList.add("hidden");
@@ -686,16 +817,22 @@
         const inv = snap.val();
         STATE.currentInvite = inv;
         playSound("invite");
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
         document.getElementById("inviteModalText").textContent = `يدعوك "${inv.fromName}" للانضمام إلى غرفته الآن!`;
         document.getElementById("inviteModal").classList.remove("hidden");
       });
 
-      // Listen to own user node (for live XP & Runtime Ban)
+      // Real-time user listener (Instant Ban / Unban / XP)
       db.ref(`mafia_users/${user.id}`).on("value", (snap) => {
         if (!snap.exists()) return;
         STATE.user = snap.val();
-        checkBanStatus();
+        localStorage.setItem("mafia_user_cache", JSON.stringify(STATE.user));
+        const isBanned = checkBanStatus();
         updateUserSummaryUI();
+        hideLoader();
+        if (!isBanned && document.getElementById("view-auth").classList.contains("hidden") === false) {
+          switchTab("home");
+        }
       });
 
       document.getElementById("view-auth").classList.add("hidden");
@@ -705,10 +842,15 @@
       document.getElementById("mobileNav").classList.remove("hidden");
 
       startGlobalListeners();
-      switchTab("home");
+      const isBanned = checkBanStatus();
+      updateUserSummaryUI();
+      if (!isBanned) switchTab("home");
+      hideLoader();
     }
 
     function logoutAccount() {
+      // Prevent logout if currently banned
+      if (STATE.user && (STATE.user.bannedUntil || 0) > Date.now()) return;
       if (STATE.user) {
         db.ref(`mafia_presence/${STATE.user.id}`).remove();
         db.ref(`mafia_invites/${STATE.user.id}`).off();
@@ -717,6 +859,7 @@
       if (STATE.roomCode) leaveRoom();
       localStorage.removeItem("mafia_auth_id");
       localStorage.removeItem("mafia_auth_pass");
+      localStorage.removeItem("mafia_user_cache");
       STATE.user = null;
       clearInterval(banTimerInterval);
       document.getElementById("banOverlay").classList.add("hidden");
@@ -734,17 +877,19 @@
       if (bannedUntil > now) {
         overlay.classList.remove("hidden");
         overlay.classList.add("flex");
-        document.getElementById("banReasonText").textContent = STATE.user.banReason || "تم حظر حسابك مؤقتاً من طرف الإدارة.";
+        document.getElementById("banReasonText").textContent = STATE.user.banReason || "تم حظر حسابك من طرف الإدارة.";
         clearInterval(banTimerInterval);
+
         const tick = () => {
           const left = Math.max(0, bannedUntil - Date.now());
           if (left <= 0) {
             overlay.classList.add("hidden");
             overlay.classList.remove("flex");
             clearInterval(banTimerInterval);
+            showToast("تم فك الحظر عن حسابك تلقائياً!", "success");
             return;
           }
-          if (bannedUntil > now + 1000 * 60 * 60 * 24 * 365) {
+          if (bannedUntil > Date.now() + 1000 * 60 * 60 * 24 * 365) {
             document.getElementById("banCountdown").textContent = "حظر دائم";
           } else {
             const s = Math.floor(left / 1000);
@@ -754,27 +899,24 @@
           }
         };
         tick();
-        banTimerInterval = setInterval(tick, 1000);
+        banTimerInterval = setInterval(tick, 300); // Very responsive instant unban
+        return true;
       } else {
         overlay.classList.add("hidden");
         overlay.classList.remove("flex");
         clearInterval(banTimerInterval);
+        return false;
       }
     }
 
-    // ---------------------------------------------------------
-    // 5. Global Listeners (Users & Presence)
-    // ---------------------------------------------------------
+    // 5. Global Listeners
     function startGlobalListeners() {
       db.ref("mafia_users").on("value", (snap) => {
         STATE.allUsers = snap.val() || {};
         renderOnlineUsers();
         renderLeaderboard();
-        if (!document.getElementById("view-admin").classList.contains("hidden")) {
-          renderAdminDashboard();
-        }
+        if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdminDashboard();
       });
-
       db.ref("mafia_presence").on("value", (snap) => {
         STATE.presence = snap.val() || {};
         renderOnlineUsers();
@@ -786,14 +928,15 @@
       const u = STATE.user;
       const lvl = getLevelFromXp(u.xp || 0);
       const progress = (u.xp || 0) % 100;
+      const avHtml = getAvatarHtml(u.avatar);
 
-      document.getElementById("homeAvatar").textContent = u.avatar || "😎";
+      document.getElementById("homeAvatar").innerHTML = avHtml;
       document.getElementById("homePlayerName").textContent = u.name;
       document.getElementById("homeLevelBadge").textContent = `Lv.${lvl}`;
       document.getElementById("homeXpBar").style.width = `${progress}%`;
-      document.getElementById("homeXpText").textContent = `${u.xp || 0} XP (المتبقي للمستوى القادم: ${100 - progress})`;
+      document.getElementById("homeXpText").textContent = `${u.xp || 0} XP`;
 
-      document.getElementById("profileBigAvatar").textContent = u.avatar || "😎";
+      document.getElementById("profileBigAvatar").innerHTML = avHtml;
       document.getElementById("profileName").textContent = u.name;
       document.getElementById("profileLevel").textContent = `المستوى ${lvl} • ${u.xp || 0} XP`;
       document.getElementById("statGames").textContent = u.gamesPlayed || 0;
@@ -804,25 +947,19 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 6. Tabs Navigation
-    // ---------------------------------------------------------
+    // 6. Tabs
     function switchTab(tab) {
-      playSound("click");
-      const views = ["auth", "home", "leaderboard", "profile", "admin", "game"];
-      views.forEach((v) => {
+      ["auth", "home", "leaderboard", "profile", "admin", "game"].forEach((v) => {
         const el = document.getElementById(`view-${v}`);
-        el.classList.add("hidden");
-        el.classList.remove("flex");
+        el.classList.add("hidden"); el.classList.remove("flex");
       });
-
       const target = document.getElementById(`view-${tab}`);
       target.classList.remove("hidden");
       if (tab !== "auth") target.classList.add("flex");
 
       document.querySelectorAll(".nav-pill").forEach((b) => {
         const active = b.dataset.tab === tab;
-        b.className = `nav-pill btn-app px-4 py-2 rounded-xl text-xs ${active ? 'bg-red-600 text-white' : 'bg-slate-800/80 text-slate-300'}`;
+        b.className = `nav-pill btn-app px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 ${active ? 'bg-red-600 text-white' : 'bg-slate-800/80 text-slate-300'}`;
       });
       document.querySelectorAll(".mob-nav-btn").forEach((b) => {
         const active = b.dataset.tab === tab;
@@ -835,129 +972,121 @@
       if (tab === "game") resizeCanvas();
     }
 
-    // ---------------------------------------------------------
-    // 7. Profile Editor
-    // ---------------------------------------------------------
+    // 7. Profile & Real Photo Upload (Compressed Base64)
     function renderAvatarPicker() {
       const box = document.getElementById("avatarPicker");
-      box.innerHTML = AVATARS.map((av) => `
-        <button onclick="selectAvatar('${av}')" class="w-11 h-11 rounded-2xl text-2xl flex items-center justify-center border ${STATE.user?.avatar === av ? 'bg-amber-500/30 border-amber-400 scale-105' : 'bg-slate-900 border-slate-700'}">
-          ${av}
+      box.innerHTML = Object.keys(SVG_AVATARS).map((key) => `
+        <button onclick="selectAvatar('${key}')" class="w-12 h-12 rounded-2xl flex items-center justify-center border ${STATE.user?.avatar === key ? 'bg-amber-500/25 border-amber-400' : 'bg-slate-900 border-slate-700'}">
+          ${SVG_AVATARS[key]}
         </button>
       `).join("");
     }
 
-    async function selectAvatar(av) {
+    async function selectAvatar(key) {
       if (!STATE.user) return;
-      playSound("click");
-      await db.ref(`mafia_users/${STATE.user.id}/avatar`).set(av);
+      await db.ref(`mafia_users/${STATE.user.id}/avatar`).set(key);
       renderAvatarPicker();
+      showToast("تم تغيير الأيقونة", "success");
+    }
+
+    function handleRealPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !STATE.user) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const c = document.createElement("canvas");
+          const size = 128;
+          c.width = size; c.height = size;
+          const cx = c.getContext("2d");
+          const min = Math.min(img.width, img.height);
+          cx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+          const dataUrl = c.toDataURL("image/jpeg", 0.72);
+          await db.ref(`mafia_users/${STATE.user.id}/avatar`).set(dataUrl);
+          showToast("تم رفع صورتك الحقيقية بنجاح!", "success");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     async function saveProfile() {
       if (!STATE.user) return;
-      const bio = document.getElementById("profileBioInput").value.trim();
-      await db.ref(`mafia_users/${STATE.user.id}/bio`).set(bio);
-      playSound("click");
-      showToast("تم حفظ البروفايل بنجاح! ✅", "success");
+      await db.ref(`mafia_users/${STATE.user.id}/bio`).set(document.getElementById("profileBioInput").value.trim());
+      showToast("تم حفظ البروفايل بنجاح!", "success");
     }
 
-    // ---------------------------------------------------------
     // 8. Leaderboard
-    // ---------------------------------------------------------
     function renderLeaderboard() {
       const list = Object.values(STATE.allUsers || {}).sort((a, b) => (b.xp || 0) - (a.xp || 0));
       const box = document.getElementById("leaderboardList");
       if (!box) return;
-      if (list.length === 0) {
-        box.innerHTML = `<div class="text-center text-slate-500 py-8 text-xs">لا يوجد لاعبون بعد.</div>`;
-        return;
-      }
-      box.innerHTML = list.map((u, idx) => {
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-        const lvl = getLevelFromXp(u.xp || 0);
-        return `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/75 border ${idx < 3 ? 'border-amber-500/35' : 'border-slate-700/60'}">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 text-center font-black text-amber-400 text-sm">${medal}</div>
-              <div class="w-11 h-11 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl">${u.avatar || '😎'}</div>
-              <div class="min-w-0">
-                <div class="font-bold text-sm text-white truncate">${escapeHtml(u.name)}</div>
-                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(u.bio || '')}</div>
-              </div>
-            </div>
-            <div class="text-left shrink-0">
-              <div class="text-xs font-black text-amber-300">Lv.${lvl} • ${u.xp || 0} XP</div>
-              <div class="text-[10px] text-slate-400">فوز: ${u.wins || 0} | خسارة: ${u.losses || 0}</div>
+      box.innerHTML = list.map((u, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/75 border ${idx < 3 ? 'border-amber-500/35' : 'border-slate-700/60'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 text-center font-black text-amber-400 text-sm">#${idx + 1}</div>
+            <div class="w-11 h-11 rounded-2xl bg-slate-800 flex items-center justify-center overflow-hidden">${getAvatarHtml(u.avatar)}</div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-white truncate">${escapeHtml(u.name)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(u.bio || '')}</div>
             </div>
           </div>
-        `;
-      }).join("");
+          <div class="text-left shrink-0">
+            <div class="text-xs font-black text-amber-300">Lv.${getLevelFromXp(u.xp || 0)} • ${u.xp || 0} XP</div>
+            <div class="text-[10px] text-slate-400">فوز: ${u.wins || 0} | خسارة: ${u.losses || 0}</div>
+          </div>
+        </div>
+      `).join("");
     }
 
-    // ---------------------------------------------------------
-    // 9. Online Users & Direct Invite System
-    // ---------------------------------------------------------
+    // 9. Online & Invites
     function renderOnlineUsers() {
       const onlineIds = Object.keys(STATE.presence || {});
       document.getElementById("onlineCountBadge").textContent = onlineIds.length;
 
       const homeBox = document.getElementById("homeOnlineList");
       if (homeBox) {
-        if (onlineIds.length === 0) {
-          homeBox.innerHTML = `<div class="text-center text-slate-500 text-xs py-6 col-span-full">لا يوجد متصلون حالياً.</div>`;
-        } else {
-          homeBox.innerHTML = onlineIds.map((id) => {
-            const u = STATE.allUsers[id] || { id, name: STATE.presence[id]?.name || "لاعب", avatar: "😎", xp: 0 };
-            const isMe = STATE.user && id === STATE.user.id;
-            const lvl = getLevelFromXp(u.xp || 0);
-            return `
-              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900/70 border border-slate-700/60">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl">${u.avatar || '😎'}</div>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-white truncate">${escapeHtml(u.name)} ${isMe ? '<span class="text-amber-400">(أنت)</span>' : ''}</div>
-                    <div class="text-[10px] text-emerald-400 font-semibold">● متصل • Lv.${lvl}</div>
-                  </div>
+        homeBox.innerHTML = onlineIds.map((id) => {
+          const u = STATE.allUsers[id] || { id, name: STATE.presence[id]?.name || "لاعب", avatar: "mask", xp: 0 };
+          const isMe = STATE.user && id === STATE.user.id;
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center overflow-hidden">${getAvatarHtml(u.avatar)}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(u.name)} ${isMe ? '<span class="text-amber-400">(أنت)</span>' : ''}</div>
+                  <div class="text-[10px] text-emerald-400 font-semibold">متصل • Lv.${getLevelFromXp(u.xp || 0)}</div>
                 </div>
-                ${!isMe && STATE.roomCode
-                  ? `<button onclick="sendInvite('${id}')" class="btn-app px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-[11px]">دعوة</button>`
-                  : ''}
               </div>
-            `;
-          }).join("");
-        }
+              ${!isMe && STATE.roomCode ? `<button onclick="sendInvite('${id}')" class="btn-app px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-[11px]">دعوة</button>` : ''}
+            </div>
+          `;
+        }).join("");
       }
 
-      const roomInviteBox = document.getElementById("roomOnlineInvites");
-      if (roomInviteBox && STATE.roomCode) {
+      const roomBox = document.getElementById("roomOnlineInvites");
+      if (roomBox && STATE.roomCode) {
         const others = onlineIds.filter((id) => id !== STATE.user?.id && !(STATE.roomData?.players?.[id]));
-        if (others.length === 0) {
-          roomInviteBox.innerHTML = `<div class="text-slate-500 text-center py-2">لا يوجد لاعبين آخرين متصلين خارج الغرفة.</div>`;
-        } else {
-          roomInviteBox.innerHTML = others.map((id) => {
-            const u = STATE.allUsers[id] || { name: STATE.presence[id]?.name || "لاعب", avatar: "😎" };
-            return `
-              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-700/60">
-                <span class="truncate font-bold text-white">${u.avatar || '😎'} ${escapeHtml(u.name)}</span>
-                <button onclick="sendInvite('${id}')" class="btn-app px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px]">إرسال دعوة</button>
-              </div>
-            `;
-          }).join("");
-        }
+        roomBox.innerHTML = others.length === 0
+          ? `<div class="text-slate-500 text-center py-2">لا يوجد لاعبين آخرين خارج الغرفة.</div>`
+          : others.map((id) => {
+              const u = STATE.allUsers[id] || { name: STATE.presence[id]?.name || "لاعب" };
+              return `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-700/60">
+                  <span class="truncate font-bold text-white">${escapeHtml(u.name)}</span>
+                  <button onclick="sendInvite('${id}')" class="btn-app px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px]">دعوة</button>
+                </div>`;
+            }).join("");
       }
     }
 
     async function sendInvite(targetId) {
       if (!STATE.roomCode || !STATE.user) return;
-      playSound("click");
       await db.ref(`mafia_invites/${targetId}`).set({
-        roomCode: STATE.roomCode,
-        fromId: STATE.user.id,
-        fromName: STATE.user.name,
-        ts: firebase.database.ServerValue.TIMESTAMP
+        roomCode: STATE.roomCode, fromId: STATE.user.id, fromName: STATE.user.name, ts: firebase.database.ServerValue.TIMESTAMP
       });
-      showToast("تم إرسال الدعوة بنجاح! 📩", "success");
+      showToast("تم إرسال الدعوة!", "success");
     }
 
     async function respondToInvite(accepted) {
@@ -966,30 +1095,18 @@
       if (!STATE.user || !inv) return;
       await db.ref(`mafia_invites/${STATE.user.id}`).remove();
       STATE.currentInvite = null;
-
-      if (accepted) {
-        await joinRoomByCode(inv.roomCode);
-      } else {
-        showToast("تم رفض الدعوة.");
-      }
+      if (accepted) await joinRoomByCode(inv.roomCode);
     }
 
-    // ---------------------------------------------------------
-    // 10. Admin Dashboard (Code: 20102010)
-    // ---------------------------------------------------------
+    // 10. Admin Dashboard
     function openAdminLogin() {
       document.getElementById("adminCodeInput").value = "";
       document.getElementById("adminLoginModal").classList.remove("hidden");
     }
-    function closeAdminLogin() {
-      document.getElementById("adminLoginModal").classList.add("hidden");
-    }
+    function closeAdminLogin() { document.getElementById("adminLoginModal").classList.add("hidden"); }
     function verifyAdminCode() {
-      const code = document.getElementById("adminCodeInput").value.trim();
-      if (code === ADMIN_SECRET_CODE) {
-        closeAdminLogin();
-        switchTab("admin");
-        showToast("مرحباً بك في لوحة التحكم 🛡️", "success");
+      if (document.getElementById("adminCodeInput").value.trim() === ADMIN_SECRET_CODE) {
+        closeAdminLogin(); switchTab("admin"); showToast("مرحباً بك في لوحة التحكم", "success");
       } else {
         showToast("الرمز السري غير صحيح!", "error");
       }
@@ -998,94 +1115,61 @@
     function renderAdminDashboard() {
       const box = document.getElementById("adminUsersList");
       const users = Object.values(STATE.allUsers || {});
-      if (users.length === 0) {
-        box.innerHTML = `<div class="text-center text-slate-500 py-8 text-xs">لا توجد حسابات مسجلة.</div>`;
-        return;
-      }
-
       box.innerHTML = users.map((u) => {
         const isBanned = (u.bannedUntil || 0) > Date.now();
         return `
-          <div class="p-3.5 rounded-2xl bg-slate-900/85 border ${isBanned ? 'border-red-500/50' : 'border-slate-700/70'} flex flex-col gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-slate-900/85 border ${isBanned ? 'border-red-500/60' : 'border-slate-700/70'} flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <span class="text-2xl">${u.avatar || '😎'}</span>
+                <div class="w-10 h-10 rounded-xl bg-slate-800 overflow-hidden flex items-center justify-center">${getAvatarHtml(u.avatar)}</div>
                 <div>
                   <div class="text-sm font-black text-white">${escapeHtml(u.name)} ${isBanned ? '<span class="text-[10px] px-2 py-0.5 rounded bg-red-600 text-white">محظور</span>' : ''}</div>
                   <div class="text-[11px] text-amber-300 font-mono">Password: <span class="bg-black/40 px-1.5 py-0.5 rounded">${escapeHtml(u.password || '')}</span></div>
                 </div>
               </div>
-              <div class="text-[11px] text-slate-400">Lv.${getLevelFromXp(u.xp || 0)} • ${u.xp || 0} XP</div>
+              <div class="text-[11px] text-slate-400">Lv.${getLevelFromXp(u.xp || 0)}</div>
             </div>
-
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="adminBanUser('${u.id}', 15)" class="btn-app px-2.5 py-1 rounded-lg bg-amber-600/80 text-white text-[11px]">Ban 15s</button>
-              <button onclick="adminBanUser('${u.id}', 60)" class="btn-app px-2.5 py-1 rounded-lg bg-orange-600/80 text-white text-[11px]">Ban 1m</button>
-              <button onclick="adminBanUser('${u.id}', 3600)" class="btn-app px-2.5 py-1 rounded-lg bg-red-600/80 text-white text-[11px]">Ban 1h</button>
+              <button onclick="adminBanUser('${u.id}', 15)" class="btn-app px-2.5 py-1 rounded-lg bg-amber-600/85 text-white text-[11px]">Ban 15s</button>
+              <button onclick="adminBanUser('${u.id}', 60)" class="btn-app px-2.5 py-1 rounded-lg bg-orange-600/85 text-white text-[11px]">Ban 1m</button>
+              <button onclick="adminBanUser('${u.id}', 3600)" class="btn-app px-2.5 py-1 rounded-lg bg-red-600/85 text-white text-[11px]">Ban 1h</button>
               <button onclick="adminBanUser('${u.id}', 99999999)" class="btn-app px-2.5 py-1 rounded-lg bg-rose-900 text-white text-[11px]">حظر دائم</button>
-              <button onclick="adminUnbanUser('${u.id}')" class="btn-app px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px]">فك الحظر ✅</button>
+              <button onclick="adminUnbanUser('${u.id}')" class="btn-app px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px]">فك الحظر</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    async function adminBanUser(userId, seconds) {
-      const until = Date.now() + seconds * 1000;
-      await db.ref(`mafia_users/${userId}`).update({
-        bannedUntil: until,
+    async function adminBanUser(id, seconds) {
+      await db.ref(`mafia_users/${id}`).update({
+        bannedUntil: Date.now() + seconds * 1000,
         banReason: `تم حظر حسابك لمدة ${seconds >= 99999999 ? 'دائمة' : seconds + ' ثانية'} من طرف الإدارة.`
       });
       showToast("تم تطبيق الحظر فوراً!", "warning");
     }
-
-    async function adminUnbanUser(userId) {
-      await db.ref(`mafia_users/${userId}`).update({ bannedUntil: 0, banReason: "" });
-      showToast("تم فك الحظر عن اللاعب ✅", "success");
+    async function adminUnbanUser(id) {
+      await db.ref(`mafia_users/${id}`).update({ bannedUntil: 0, banReason: "" });
+      showToast("تم فك الحظر فوراً!", "success");
     }
 
-    // ---------------------------------------------------------
-    // 11. Room & Game Logic
-    // ---------------------------------------------------------
+    // 11. Room & Game Logic (ONLY: 2 Mafia, 1 Doctor, Rest Citizens)
     async function createRoom() {
       if (!STATE.user) return;
       const code = "R" + Math.random().toString(36).substring(2, 7).toUpperCase();
-      const roomRef = db.ref(`mafia_rooms/${code}`);
-      await roomRef.set({
-        code,
-        status: "lobby",
-        round: 1,
-        hostId: STATE.user.id,
-        lastMessage: "في انتظار دعوة الأصدقاء وانضمامهم (الحد الأدنى 3 لاعبين)...",
+      await db.ref(`mafia_rooms/${code}`).set({
+        code, status: "lobby", round: 1, hostId: STATE.user.id,
+        lastMessage: "في انتظار دعوة الأصدقاء (2 مافيا، 1 طبيب، الباقي مواطنون)",
         winner: null,
-        players: {
-          [STATE.user.id]: {
-            id: STATE.user.id,
-            name: STATE.user.name,
-            avatar: STATE.user.avatar || "😎",
-            role: null,
-            alive: true
-          }
-        }
+        players: { [STATE.user.id]: { id: STATE.user.id, name: STATE.user.name, avatar: STATE.user.avatar || "mask", role: null, alive: true } }
       });
       enterRoom(code);
     }
 
     async function joinRoomByCode(code) {
-      if (!STATE.user) return;
-      const roomRef = db.ref(`mafia_rooms/${code}`);
-      const snap = await roomRef.once("value");
-      if (!snap.exists()) return showToast("الغرفة غير موجودة أو أغلقت!", "error");
-      const data = snap.val();
-      if (data.status !== "lobby" && !(data.players && data.players[STATE.user.id])) {
-        return showToast("اللعبة بدأت بالفعل!", "warning");
-      }
-      await roomRef.child(`players/${STATE.user.id}`).set({
-        id: STATE.user.id,
-        name: STATE.user.name,
-        avatar: STATE.user.avatar || "😎",
-        role: null,
-        alive: true
+      const snap = await db.ref(`mafia_rooms/${code}`).once("value");
+      if (!snap.exists()) return showToast("الغرفة غير موجودة!", "error");
+      await db.ref(`mafia_rooms/${code}/players/${STATE.user.id}`).set({
+        id: STATE.user.id, name: STATE.user.name, avatar: STATE.user.avatar || "mask", role: null, alive: true
       });
       enterRoom(code);
     }
@@ -1094,14 +1178,9 @@
       STATE.roomCode = code;
       STATE.roomRef = db.ref(`mafia_rooms/${code}`);
       STATE.lastPhase = null;
-      STATE.detectiveResultText = null;
       switchTab("game");
-
       STATE.roomRef.on("value", (snap) => {
-        if (!snap.exists()) {
-          leaveRoom(true);
-          return;
-        }
+        if (!snap.exists()) return leaveRoom(true);
         STATE.roomData = snap.val();
         renderGameUI();
         renderOnlineUsers();
@@ -1111,13 +1190,11 @@
     async function leaveRoom(skipDelete = false) {
       if (STATE.roomRef) {
         STATE.roomRef.off();
-        if (!skipDelete && STATE.roomData && STATE.roomData.status === "lobby" && STATE.user) {
+        if (!skipDelete && STATE.roomData?.status === "lobby" && STATE.user) {
           await STATE.roomRef.child(`players/${STATE.user.id}`).remove();
         }
       }
-      STATE.roomCode = null;
-      STATE.roomRef = null;
-      STATE.roomData = null;
+      STATE.roomCode = null; STATE.roomRef = null; STATE.roomData = null;
       document.body.className = "flex flex-col min-h-screen pb-16 sm:pb-0";
       switchTab("home");
     }
@@ -1129,17 +1206,14 @@
       if (players.length < 3) return showToast("تحتاج 3 لاعبين على الأقل!", "warning");
 
       const shuffled = [...players].sort(() => Math.random() - 0.5);
-      const count = shuffled.length;
       const updates = {};
-      const mafiaCount = count >= 8 ? 2 : 1;
-      const hasDoctor = count >= 4;
-      const hasDetective = count >= 5;
+      // Exactly 2 Mafia (or 1 if only 3 players), 1 Doctor, rest Citizens
+      const mafiaCount = players.length >= 4 ? 2 : 1;
 
       shuffled.forEach((p, idx) => {
         let role = "citizen";
         if (idx < mafiaCount) role = "mafia";
-        else if (hasDoctor && idx === mafiaCount) role = "doctor";
-        else if (hasDetective && idx === mafiaCount + (hasDoctor ? 1 : 0)) role = "detective";
+        else if (idx === mafiaCount) role = "doctor";
         updates[`players/${p.id}/role`] = role;
         updates[`players/${p.id}/alive`] = true;
       });
@@ -1149,27 +1223,18 @@
       updates["actions"] = null;
       updates["votes"] = null;
       updates["winner"] = null;
-      updates["lastMessage"] = "حلّ الليل! ينام الجميع وتستيقظ الأدوار السرية...";
+      updates["lastMessage"] = "حلّ الليل! ينام المواطنون وتستيقظ المافيا والطبيب...";
       await STATE.roomRef.update(updates);
-      await addSystemChat("🌙 بدأت اللعبة! حلّ الليل، اختاروا أهدافكم.");
+      await addSystemChat("بدأت اللعبة! 2 مافيا، 1 طبيب، والباقي مواطنون.");
     }
 
     async function submitNightAction(type, targetId) {
-      playSound("click");
       if (type === "mafia") {
         await STATE.roomRef.child("actions/mafiaTarget").set(targetId);
         showToast("تم اختيار الضحية.", "success");
       } else if (type === "doctor") {
         await STATE.roomRef.child("actions/doctorSave").set(targetId);
         showToast("تم اختيار اللاعب للحماية.", "success");
-      } else if (type === "detective") {
-        const target = STATE.roomData.players[targetId];
-        if (!target) return;
-        const isMafia = target.role === "mafia";
-        STATE.lastInvestigatedRound = STATE.roomData.round;
-        STATE.detectiveResultText = isMafia ? `⚠️ "${target.name}" هو مافيا!` : `✅ "${target.name}" مواطن بريء.`;
-        await STATE.roomRef.child("actions/detectiveCheck").set(targetId);
-        showToast(STATE.detectiveResultText, isMafia ? "error" : "success");
       }
     }
 
@@ -1179,19 +1244,18 @@
       const mafiaTarget = data.actions?.mafiaTarget || null;
       const doctorSave = data.actions?.doctorSave || null;
       const updates = {};
-      let msg = "☀️ أشرقت الشمس! مرت الليلة بسلام.";
+      let msg = "أشرقت الشمس! مرت الليلة بسلام.";
       const clone = JSON.parse(JSON.stringify(data.players));
 
       if (mafiaTarget && clone[mafiaTarget]) {
         if (mafiaTarget === doctorSave) {
-          msg = "☀️ أشرقت الشمس! أنقذ الطبيب الضحية الليلة!";
+          msg = "أشرقت الشمس! أنقذ الطبيب الضحية الليلة!";
         } else {
           clone[mafiaTarget].alive = false;
           updates[`players/${mafiaTarget}/alive`] = false;
-          msg = `☀️ أشرقت الشمس! تم اغتيال "${clone[mafiaTarget].name}" ليلاً.`;
+          msg = `أشرقت الشمس! تم اغتيال "${clone[mafiaTarget].name}" ليلاً.`;
         }
       }
-
       const winner = checkWinner(clone);
       updates["status"] = winner ? "ended" : "day";
       if (winner) updates["winner"] = winner;
@@ -1203,11 +1267,9 @@
     async function startVotingPhase() {
       if (!STATE.roomData || STATE.roomData.hostId !== STATE.user?.id) return;
       await STATE.roomRef.update({ status: "voting", votes: null, lastMessage: "بدأ التصويت! اختر المشتبه فيه." });
-      await addSystemChat("🗳️ حان وقت التصويت لطرد المشتبه فيه!");
     }
 
     async function castVote(targetId) {
-      playSound("click");
       await STATE.roomRef.child(`votes/${STATE.user.id}`).set(targetId);
       showToast(`صوّت ضد: ${STATE.roomData.players[targetId]?.name || ''}`);
     }
@@ -1216,33 +1278,26 @@
       const data = STATE.roomData;
       if (!data || data.hostId !== STATE.user?.id) return;
       const counts = {};
-      Object.values(data.votes || {}).forEach((tid) => { counts[tid] = (counts[tid] || 0) + 1; });
-
+      Object.values(data.votes || {}).forEach((tid) => counts[tid] = (counts[tid] || 0) + 1);
       let max = 0, eliminated = null, tie = false;
       for (const [tid, c] of Object.entries(counts)) {
         if (c > max) { max = c; eliminated = tid; tie = false; }
         else if (c === max) tie = true;
       }
-
       const updates = {};
       const clone = JSON.parse(JSON.stringify(data.players));
-      let msg = "⚖️ تعادلت الأصوات! لم يتم طرد أحد.";
-
+      let msg = "تعادلت الأصوات! لم يتم طرد أحد.";
       if (eliminated && !tie) {
         clone[eliminated].alive = false;
         updates[`players/${eliminated}/alive`] = false;
-        msg = `⚖️ تم طرد "${clone[eliminated].name}" (دوره: ${ROLES[clone[eliminated].role]?.name || ''})`;
+        msg = `تم طرد "${clone[eliminated].name}" (دوره: ${ROLES[clone[eliminated].role]?.name || ''})`;
       }
-
       const winner = checkWinner(clone);
       if (winner) {
-        updates["status"] = "ended";
-        updates["winner"] = winner;
+        updates["status"] = "ended"; updates["winner"] = winner;
       } else {
-        updates["status"] = "night";
-        updates["round"] = (data.round || 1) + 1;
-        updates["actions"] = null;
-        updates["votes"] = null;
+        updates["status"] = "night"; updates["round"] = (data.round || 1) + 1;
+        updates["actions"] = null; updates["votes"] = null;
       }
       updates["lastMessage"] = msg;
       await STATE.roomRef.update(updates);
@@ -1261,16 +1316,13 @@
     async function awardXpIfEnded(data) {
       if (data.status !== "ended" || !STATE.user) return;
       const key = `${data.code}_${data.winner}_${data.round}`;
-      if (STATE.xpAwardedForRoomRound === key) return;
+      if (STATE.xpAwardedKey === key) return;
       const me = data.players?.[STATE.user.id];
       if (!me || !me.role) return;
-
-      STATE.xpAwardedForRoomRound = key;
+      STATE.xpAwardedKey = key;
       const won = (data.winner === "mafia" && me.role === "mafia") || (data.winner === "citizens" && me.role !== "mafia");
       const xpGain = won ? 50 : 15;
-
-      const uRef = db.ref(`mafia_users/${STATE.user.id}`);
-      await uRef.transaction((curr) => {
+      await db.ref(`mafia_users/${STATE.user.id}`).transaction((curr) => {
         if (!curr) return curr;
         curr.xp = (curr.xp || 0) + xpGain;
         curr.gamesPlayed = (curr.gamesPlayed || 0) + 1;
@@ -1278,7 +1330,6 @@
         else curr.losses = (curr.losses || 0) + 1;
         return curr;
       });
-      showToast(won ? `🎉 فزت! حصلت على +${xpGain} XP` : `حصلت على +${xpGain} XP للمشاركة!`, won ? "success" : "info");
     }
 
     async function resetGameToLobby() {
@@ -1301,20 +1352,12 @@
       e.preventDefault();
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
-      if (!text || !STATE.roomRef || !STATE.roomData) return;
+      if (!text || !STATE.roomRef) return;
       input.value = "";
-      await STATE.roomRef.child("chat").push({
-        sender: STATE.user.name,
-        senderId: STATE.user.id,
-        text,
-        system: false,
-        ts: firebase.database.ServerValue.TIMESTAMP
-      });
+      await STATE.roomRef.child("chat").push({ sender: STATE.user.name, senderId: STATE.user.id, text, system: false, ts: firebase.database.ServerValue.TIMESTAMP });
     }
 
-    // ---------------------------------------------------------
     // 12. Render Game UI
-    // ---------------------------------------------------------
     function renderGameUI() {
       const data = STATE.roomData;
       if (!data || !STATE.user) return;
@@ -1334,33 +1377,30 @@
 
       document.getElementById("roundBadge").textContent = `الجولة ${data.round || 1}`;
       document.getElementById("phaseSubtitle").textContent = data.lastMessage || "";
-      const map = { lobby: ["⏳", "في انتظار اللاعبين"], night: ["🌙", "الليل"], day: ["☀️", "النهار"], voting: ["🗳️", "التصويت"], ended: ["🏆", "انتهت اللعبة!"] };
-      document.getElementById("phaseIcon").textContent = map[data.status][0];
-      document.getElementById("phaseTitle").textContent = map[data.status][1];
+      const labels = { lobby: "في انتظار اللاعبين", night: "الليل", day: "النهار", voting: "التصويت", ended: "انتهت اللعبة!" };
+      document.getElementById("phaseTitle").textContent = labels[data.status] || "";
+      document.getElementById("phaseIcon").innerHTML = SVG_AVATARS[data.status === "night" ? "ghost" : data.status === "day" ? "flame" : "target"];
 
-      // Invite Box only in lobby
       document.getElementById("roomInviteBox").classList.toggle("hidden", data.status !== "lobby");
 
-      // Secret Role Card
       const rc = document.getElementById("myRoleCard");
       if (me && me.role && data.status !== "lobby") {
         const r = ROLES[me.role] || ROLES.citizen;
         rc.className = `rounded-3xl p-4 border transition-all duration-500 ${r.cardClass}`;
         rc.classList.remove("hidden");
-        document.getElementById("myRoleEmoji").textContent = r.emoji;
+        document.getElementById("myRoleIcon").innerHTML = ROLE_SVGS[me.role] || ROLE_SVGS.citizen;
         document.getElementById("myRoleName").textContent = r.name;
         document.getElementById("myRoleDesc").textContent = r.desc;
-        document.getElementById("myStatusBadge").textContent = me.alive ? "حي ✅" : "ميت 💀";
+        document.getElementById("myStatusBadge").textContent = me.alive ? "حي" : "ميت";
       } else {
         rc.classList.add("hidden");
       }
 
-      // Winner Overlay & XP
       const overlay = document.getElementById("winnerOverlay");
       if (data.status === "ended") {
         awardXpIfEnded(data);
         overlay.classList.remove("hidden"); overlay.classList.add("flex");
-        document.getElementById("winnerEmoji").textContent = data.winner === "mafia" ? "🔪" : "🎉";
+        document.getElementById("winnerIcon").innerHTML = SVG_AVATARS[data.winner === "mafia" ? "skull" : "crown"];
         document.getElementById("winnerTitle").textContent = data.winner === "mafia" ? "فازت المافيا!" : "فاز المواطنون!";
         document.getElementById("winnerDesc").textContent = data.lastMessage || "";
         document.getElementById("playAgainBtn").classList.toggle("hidden", !isHost);
@@ -1369,14 +1409,12 @@
         overlay.classList.add("hidden"); overlay.classList.remove("flex");
       }
 
-      // Chat
       const canChat = data.status === "lobby" || data.status === "ended" || (me && me.alive && data.status !== "night");
       document.getElementById("chatStateLabel").textContent = canChat ? "مفتوحة" : "مغلقة";
       document.getElementById("chatInput").disabled = !canChat;
       document.getElementById("chatSendBtn").disabled = !canChat;
       const chatBox = document.getElementById("chatMessages");
-      const msgs = Object.values(data.chat || {}).slice(-25);
-      chatBox.innerHTML = msgs.map((m) => m.system
+      chatBox.innerHTML = Object.values(data.chat || {}).slice(-25).map((m) => m.system
         ? `<div class="text-center p-1.5 rounded-xl bg-amber-500/10 text-amber-200 font-semibold">${escapeHtml(m.text)}</div>`
         : `<div class="flex flex-col ${m.senderId === STATE.user.id ? 'items-start' : 'items-end'}">
              <span class="text-[10px] text-slate-400 px-1">${escapeHtml(m.sender)}</span>
@@ -1385,7 +1423,6 @@
       ).join("");
       chatBox.scrollTop = chatBox.scrollHeight;
 
-      // Action Panel
       renderActionPanel(data, me, isHost, players);
     }
 
@@ -1400,46 +1437,39 @@
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-sm font-bold text-white">في الغرفة الآن: <span class="text-amber-400">${players.length} لاعبين</span></div>
             ${isHost
-              ? `<button onclick="startGame()" ${players.length < 3 ? 'disabled' : ''} class="btn-app w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 text-slate-950 text-sm">🚀 ابدأ اللعبة</button>`
+              ? `<button onclick="startGame()" ${players.length < 3 ? 'disabled' : ''} class="btn-app w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 text-slate-950 text-sm">ابدأ اللعبة</button>`
               : `<span class="text-xs text-amber-300">في انتظار القائد لبدء اللعب...</span>`}
           </div>`;
       } else if (data.status === "night") {
-        let html = `<div class="text-center py-3 text-slate-300 text-sm">😴 أنت نائم الآن...</div>`;
+        let html = `<div class="text-center py-3 text-slate-300 text-sm">أنت نائم الآن...</div>`;
         if (me && me.alive && me.role === "mafia") {
-          html = `<h3 class="text-sm font-black text-red-400 mb-2">🔪 اختر الضحية:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+          html = `<h3 class="text-sm font-black text-red-400 mb-2">اختر الضحية:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
             alive.filter((p) => p.role !== "mafia").map((p) => `<button onclick="submitNightAction('mafia','${p.id}')" class="btn-app py-2 rounded-xl text-xs ${actions.mafiaTarget === p.id ? 'bg-red-600 text-white' : 'bg-slate-800 text-white'}">${escapeHtml(p.name)}</button>`).join("") + `</div>`;
         } else if (me && me.alive && me.role === "doctor") {
-          html = `<h3 class="text-sm font-black text-emerald-400 mb-2">💊 اختر للحماية:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+          html = `<h3 class="text-sm font-black text-emerald-400 mb-2">اختر للحماية:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
             alive.map((p) => `<button onclick="submitNightAction('doctor','${p.id}')" class="btn-app py-2 rounded-xl text-xs ${actions.doctorSave === p.id ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'}">${escapeHtml(p.name)}</button>`).join("") + `</div>`;
-        } else if (me && me.alive && me.role === "detective") {
-          html = (actions.detectiveCheck && STATE.lastInvestigatedRound === data.round && STATE.detectiveResultText)
-            ? `<div class="p-3 rounded-xl bg-blue-950/70 border border-blue-500/40 text-center text-sm font-bold">${STATE.detectiveResultText}</div>`
-            : `<h3 class="text-sm font-black text-blue-400 mb-2">🔍 اختر لاعباً لكشفه:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
-              alive.filter((p) => p.id !== STATE.user.id).map((p) => `<button onclick="submitNightAction('detective','${p.id}')" class="btn-app py-2 rounded-xl text-xs bg-slate-800 text-white">${escapeHtml(p.name)}</button>`).join("") + `</div>`;
         }
-        panel.innerHTML = html + (isHost ? `<div class="mt-3 pt-3 border-t border-slate-700/70 flex justify-end"><button onclick="resolveNightPhase()" class="btn-app px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs">☀️ إنهاء الليل</button></div>` : "");
+        panel.innerHTML = html + (isHost ? `<div class="mt-3 pt-3 border-t border-slate-700/70 flex justify-end"><button onclick="resolveNightPhase()" class="btn-app px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs">إنهاء الليل</button></div>` : "");
       } else if (data.status === "day") {
         panel.innerHTML = `<div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="text-sm font-bold text-amber-300">☀️ وقت النقاش والاتهامات!</div>
-          ${isHost ? `<button onclick="startVotingPhase()" class="btn-app w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-red-600 text-white text-sm">🗳️ بدء التصويت</button>` : `<span class="text-xs text-slate-400">انتظر فتح التصويت...</span>`}
+          <div class="text-sm font-bold text-amber-300">وقت النقاش والاتهامات!</div>
+          ${isHost ? `<button onclick="startVotingPhase()" class="btn-app w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-red-600 text-white text-sm">بدء التصويت</button>` : `<span class="text-xs text-slate-400">انتظر فتح التصويت...</span>`}
         </div>`;
       } else if (data.status === "voting") {
         const myVote = votes[STATE.user.id];
         const counts = {};
         Object.values(votes).forEach((t) => counts[t] = (counts[t] || 0) + 1);
         panel.innerHTML = (me && me.alive
-          ? `<h3 class="text-sm font-black text-amber-300 mb-2">🗳️ صوّت ضد المشتبه فيه:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
+          ? `<h3 class="text-sm font-black text-amber-300 mb-2">صوّت ضد المشتبه فيه:</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">` +
             alive.map((p) => `<button onclick="castVote('${p.id}')" class="btn-app py-2 px-3 rounded-xl text-xs flex justify-between ${myVote === p.id ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-white'}"><span>${escapeHtml(p.name)}</span><span>${counts[p.id] || 0}</span></button>`).join("") + `</div>`
-          : `<div class="text-center text-slate-400 text-sm py-2">💀 الأموات لا يصوّتون.</div>`) +
-          (isHost ? `<div class="mt-3 pt-3 border-t border-slate-700/70 flex justify-end"><button onclick="resolveVotingPhase()" class="btn-app px-5 py-2 rounded-xl bg-red-600 text-white text-xs">⚖️ إنهاء التصويت</button></div>` : "");
+          : `<div class="text-center text-slate-400 text-sm py-2">الأموات لا يصوّتون.</div>`) +
+          (isHost ? `<div class="mt-3 pt-3 border-t border-slate-700/70 flex justify-end"><button onclick="resolveVotingPhase()" class="btn-app px-5 py-2 rounded-xl bg-red-600 text-white text-xs">إنهاء التصويت</button></div>` : "");
       } else {
         panel.innerHTML = `<div class="text-center text-amber-300 text-sm font-bold">انتهت الجولة!</div>`;
       }
     }
 
-    // ---------------------------------------------------------
-    // 13. Interactive Canvas Table
-    // ---------------------------------------------------------
+    // 13. Smooth Lightweight Canvas Table
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     let animTime = 0;
@@ -1448,7 +1478,7 @@
       const container = document.getElementById("canvas-container");
       if (!container) return;
       const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1456,9 +1486,10 @@
     window.addEventListener("resize", resizeCanvas);
 
     function drawCanvas() {
-      animTime += 0.025;
-      const w = canvas.width / (window.devicePixelRatio || 1);
-      const h = canvas.height / (window.devicePixelRatio || 1);
+      animTime += 0.02;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
       if (w > 0 && h > 0) {
         const status = STATE.roomData?.status || "lobby";
         ctx.clearRect(0, 0, w, h);
@@ -1467,59 +1498,105 @@
         const rx = Math.min(w * 0.35, 220);
         const ry = Math.min(h * 0.32, 125);
 
+        // Pulsing horror ring
         ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fillStyle = status === "day" ? "#1e324d" : "#0e1526";
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = status === "voting" ? "rgba(239,68,68,0.5)" : "rgba(148,163,184,0.3)";
+        ctx.ellipse(cx, cy, rx + 8 + Math.sin(animTime * 2) * 3, ry + 8 + Math.sin(animTime * 2) * 3, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = status === "night" ? "rgba(239,68,68,0.28)" : "rgba(245,158,11,0.22)";
+        ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.font = `${Math.min(w, h) * 0.14}px Cairo, sans-serif`;
+        // Main table
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = status === "day" ? "#162942" : "#0b101d";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = status === "voting" ? "rgba(239,68,68,0.6)" : "rgba(148,163,184,0.3)";
+        ctx.stroke();
+
+        // Center text label
+        ctx.font = "900 18px Cairo, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(status === "night" ? "🌙" : status === "day" ? "☀️" : status === "voting" ? "⚖️" : "🕵️", cx, cy);
+        ctx.fillStyle = status === "night" ? "#f87171" : status === "day" ? "#fbbf24" : "#e2e8f0";
+        ctx.fillText(status === "night" ? "الليل" : status === "day" ? "النهار" : status === "voting" ? "تصويت" : "طاولة مافيا", cx, cy);
 
+        // Players
         const players = Object.values(STATE.roomData?.players || {});
         players.forEach((p, idx) => {
           const angle = (idx / Math.max(1, players.length)) * Math.PI * 2 - Math.PI / 2;
           const px = cx + Math.cos(angle) * (rx + 28);
           const py = cy + Math.sin(angle) * (ry + 24);
-          const r = 20;
+          const r = 21;
 
+          ctx.save();
           ctx.beginPath();
           ctx.arc(px, py, r, 0, Math.PI * 2);
           ctx.fillStyle = p.alive ? "#1e293b" : "#0f172a";
           ctx.fill();
-          ctx.lineWidth = p.id === STATE.user?.id ? 2.5 : 1.5;
+          ctx.lineWidth = p.id === STATE.user?.id ? 2.8 : 1.8;
           ctx.strokeStyle = !p.alive ? "#ef4444" : (p.id === STATE.user?.id ? "#f59e0b" : "#64748b");
           ctx.stroke();
 
-          ctx.font = "20px Cairo, sans-serif";
-          ctx.fillText(!p.alive ? "💀" : (status === "ended" && ROLES[p.role] ? ROLES[p.role].emoji : (p.avatar || "😎")), px, py + 1);
+          if (p.avatar && p.avatar.startsWith("data:image")) {
+            if (!loadedPhotoCache[p.avatar]) {
+              const im = new Image();
+              im.src = p.avatar;
+              loadedPhotoCache[p.avatar] = im;
+            }
+            const im = loadedPhotoCache[p.avatar];
+            if (im.complete) {
+              ctx.clip();
+              ctx.drawImage(im, px - r, py - r, r * 2, r * 2);
+            }
+          } else {
+            ctx.fillStyle = p.alive ? "#f8fafc" : "#ef4444";
+            ctx.font = "900 14px Cairo, sans-serif";
+            ctx.fillText(!p.alive ? "X" : (p.name ? p.name.charAt(0).toUpperCase() : "?"), px, py + 1);
+          }
+          ctx.restore();
 
           ctx.font = "bold 11px Cairo, sans-serif";
           ctx.fillStyle = p.alive ? "#f8fafc" : "#f87171";
-          ctx.fillText(p.name.slice(0, 8), px, py + r + 13);
+          ctx.fillText(p.name.slice(0, 9), px, py + r + 13);
         });
       }
       requestAnimationFrame(drawCanvas);
     }
 
-    // Auto Login on Reload
+    // 14. Fast Startup & Strict Auto-Login + Ban Gate
     window.onload = async function () {
       resizeCanvas();
       drawCanvas();
+
       const savedId = localStorage.getItem("mafia_auth_id");
       const savedPass = localStorage.getItem("mafia_auth_pass");
+      const cachedRaw = localStorage.getItem("mafia_user_cache");
+
       if (savedId && savedPass) {
+        // Immediate ban check from local cache to avoid any flash
+        if (cachedRaw) {
+          try {
+            const cached = JSON.parse(cachedRaw);
+            if ((cached.bannedUntil || 0) > Date.now()) {
+              STATE.user = cached;
+              checkBanStatus();
+            }
+          } catch (e) {}
+        }
+
         try {
           const snap = await db.ref(`mafia_users/${savedId}`).once("value");
           if (snap.exists() && snap.val().password === savedPass) {
             loginSuccess(snap.val());
+            return;
           }
         } catch (e) {}
       }
+
+      // No valid saved account -> show auth
+      document.getElementById("view-auth").classList.remove("hidden");
+      hideLoader();
     };
   </script>
 </body>
